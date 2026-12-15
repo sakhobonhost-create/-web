@@ -265,12 +265,12 @@ details .d{color:var(--mut);margin:0 0 6px;font-size:16px}
 .nw .c{height:8px;background:var(--gold)}
 .nw div.b{padding:18px}
 .nw small{color:var(--gold);font-weight:700}
-.nw h3{font-size:19px;margin:.3em 0}.nw p{margin:0;color:var(--mut);font-size:16px}
+.nw h3{font-size:19px;margin:.3em 0}.nw .more{display:inline-block;margin-top:10px;font-weight:700;color:#2f7de1;text-decoration:none;min-height:44px;line-height:44px}.nw p{margin:0;color:var(--mut);font-size:16px}
 </style>
 <section id="news">
  <div class="w">
   <h2>ข่าวสารและความรู้สุขภาพ</h2>
-  <p class="note" style="margin:0">ข่าวตัวอย่าง</p>
+  <p class="note" id="newsNote" style="margin:0"></p>
   <div class="grid" id="newsGrid"></div>
  </div>
 </section>
@@ -377,12 +377,41 @@ const total=3263,max=Math.max(...pop.map(p=>p[1]));
 document.getElementById('tot').innerHTML=`<div><b>${total.toLocaleString('th-TH')}</b>ประชากรทั้งหมด (คน)</div><div><b>622</b>หลังคาเรือน</div>`;
 document.getElementById('bars').innerHTML=pop.map((p,i)=>`<div class="bar${i==4?' f':''}"><span>${p[0]}</span><div class="t"><i style="width:${p[1]/max*100}%"></i></div><em>${p[1].toLocaleString('th-TH')}</em></div>`).join('');
 
-const news=[
- ['ประชาสัมพันธ์','เชิญสตรีอายุ 30–60 ปี ตรวจคัดกรองมะเร็งปากมดลูก','ติดต่อ อสม. ประจำหมู่บ้าน หรือมาที่ รพ.สต. ในวันเวลาราชการ'],
- ['ความรู้สุขภาพ','ฝากครรภ์เร็ว ลูกปลอดภัย','ควรฝากครรภ์ทันทีที่รู้ว่าตั้งครรภ์ และมาตามนัดทุกครั้ง'],
- ['ความรู้สุขภาพ','ไอกรน ป้องกันได้ด้วยวัคซีน','พาลูกรับวัคซีนให้ครบตามนัด และหญิงตั้งครรภ์ควรรับวัคซีนตามคำแนะนำ']
+/* ===== ข่าวจาก Google Sheets =====
+   วางลิงก์ CSV ที่ได้จาก "เผยแพร่ไปยังเว็บ" ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง */
+const NEWS_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vTsJkmICci9NeEtbTTq49l8YtRldkWZaRaHzR6-cfylldMg9kAd-sDwBuJVFTUqEp5WZl9u5iMfKv3T/pub?gid=239519879&single=true&output=csv';
+const fallback=[
+ ['','ประชาสัมพันธ์','เชิญสตรีอายุ 30–60 ปี ตรวจคัดกรองมะเร็งปากมดลูก','ติดต่อ อสม. ประจำหมู่บ้าน หรือมาที่ รพ.สต. ในวันเวลาราชการ',''],
+ ['','ความรู้สุขภาพ','ฝากครรภ์เร็ว ลูกปลอดภัย','ควรฝากครรภ์ทันทีที่รู้ว่าตั้งครรภ์ และมาตามนัดทุกครั้ง',''],
+ ['','ความรู้สุขภาพ','ไอกรน ป้องกันได้ด้วยวัคซีน','พาลูกรับวัคซีนให้ครบตามนัด และหญิงตั้งครรภ์ควรรับวัคซีนตามคำแนะนำ','']
 ];
-document.getElementById('newsGrid').innerHTML=news.map(n=>`<article class="nw"><div class="c"></div><div class="b"><small>${n[0]}</small><h3>${n[1]}</h3><p>${n[2]}</p></div></article>`).join('');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grid=document.getElementById('newsGrid'),nnote=document.getElementById('newsNote');
+function drawNews(rows){
+ grid.innerHTML=rows.slice(0,6).map(n=>{
+  const link=/^https?:\/\//.test(n[4]||'')?`<a class="more" href="${esc(n[4])}">อ่านต่อ →</a>`:'';
+  return `<article class="nw"><div class="c"></div><div class="b"><small>${esc(n[1])}${n[0]?' · '+esc(n[0]):''}</small><h3>${esc(n[2])}</h3><p>${esc(n[3])}</p>${link}</div></article>`}).join('');
+}
+function parseCSV(t){
+ const out=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}
+  else f+=c}
+ if(f||row.length){row.push(f);out.push(row)}
+ return out;
+}
+function toDate(s){const m=String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return 0;let y=+m[3];if(y>2400)y-=543;return new Date(y,m[2]-1,m[1]).getTime()}
+drawNews(fallback);
+if(NEWS_CSV){
+ nnote.textContent='กำลังโหลดข่าว…';
+ fetch(NEWS_CSV).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+  const rows=parseCSV(t).slice(1).map(r=>r.map(x=>x.trim())).filter(r=>r[2]&&!/^(ไม่|no|n)$/i.test(r[5]||''));
+  rows.sort((a,b)=>toDate(b[0])-toDate(a[0]));
+  if(rows.length){drawNews(rows);nnote.textContent=''}else nnote.textContent='';
+ }).catch(()=>{nnote.textContent=''});
+}else nnote.textContent='ข่าวตัวอย่าง';
 
 const st=document.getElementById('status');
 function upd(){
