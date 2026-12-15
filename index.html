@@ -692,6 +692,11 @@ const pic=u=>{u=String(u||'').trim();const m=u.match(/\/d\/([\w-]{20,})/)||u.mat
    ถ้าปล่อยว่าง [] จะแสดงภาพตัวอย่าง */
 const ACT_PHOTOS=[];
 const SLIDE_SECONDS=5;
+/* ใส่รูปผ่าน Google Sheet แทนได้ (แนะนำ ไม่ต้องแก้ไฟล์นี้อีก):
+   ชีตมี 3 คอลัมน์ แถวแรกเป็นหัวตาราง  A ลิงก์รูป | B คำบรรยาย | C แสดง (พิมพ์ "ไม่" = ซ่อน)
+   ไฟล์ > แชร์ > เผยแพร่ไปยังเว็บ > เลือกชีตนี้ > ค่าที่คั่นด้วยจุลภาค (.csv) แล้ววางลิงก์ระหว่าง ' ' ด้านล่าง
+   ถ้าชีตว่างหรือโหลดไม่ได้ จะใช้รูปใน ACT_PHOTOS หรือภาพตัวอย่างแทน */
+const ACT_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vTsJkmICci9NeEtbTTq49l8YtRldkWZaRaHzR6-cfylldMg9kAd-sDwBuJVFTUqEp5WZl9u5iMfKv3T/pub?gid=1895645159&single=true&output=csv';
 
 const ICO={
  chk:'<path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>',
@@ -725,9 +730,19 @@ function slider(box,dots,pv,nx,ms){
 }
 try{
  const as=document.getElementById('as');
- const list=ACT_PHOTOS.length?ACT_PHOTOS.map(p=>[pic(p[0]),p[1]]):ACT_SAMPLE.map(p=>[svgSlide(p[1],p[2]),p[0]]);
- as.innerHTML=list.map((a,i)=>`<figure class="bsl"><img src="${esc(a[0])}" alt="${esc(a[1])}"${i?' loading="lazy"':''}><figcaption>${esc(a[1])}${ACT_PHOTOS.length?'':' <small class="note">(ภาพตัวอย่าง)</small>'}</figcaption></figure>`).join('');
- slider(as,document.getElementById('adots'),document.getElementById('aprev'),document.getElementById('anext'),SLIDE_SECONDS*1000);
+ const draw=ph=>{
+  const real=ph.length>0;
+  const list=real?ph.map(p=>[pic(p[0]),p[1]]):ACT_SAMPLE.map(p=>[svgSlide(p[1],p[2]),p[0]]);
+  as.innerHTML=list.map((a,i)=>`<figure class="bsl"><img src="${esc(a[0])}" alt="${esc(a[1])}"${i?' loading="lazy"':''}><figcaption>${esc(a[1])}${real?'':' <small class="note">(ภาพตัวอย่าง)</small>'}</figcaption></figure>`).join('');
+  slider(as,document.getElementById('adots'),document.getElementById('aprev'),document.getElementById('anext'),SLIDE_SECONDS*1000);
+ };
+ const rows=t=>{const out=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);out.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);out.push(r)}return out};
+ if(ACT_CSV){
+  fetch(ACT_CSV).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+   const ph=rows(t).slice(1).map(r=>r.map(x=>(x||'').trim())).filter(r=>/^(https?:|images\/)/.test(r[0]||'')&&!/^(ไม่|no|n)$/i.test(r[2]||''));
+   draw(ph.length?ph:ACT_PHOTOS);
+  }).catch(()=>draw(ACT_PHOTOS));
+ }else draw(ACT_PHOTOS);
 }catch(e){}
 
 /* ===== 2) ตัวเลขนับขึ้นเอง (หมู่บ้าน และ อสม.) ===== */
