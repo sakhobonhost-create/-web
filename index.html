@@ -671,6 +671,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)opnUpd()})
 .glass .gh{padding-bottom:0;border-bottom:0}
 .hero .glass.hgl{align-self:end}
 @media(max-width:820px){.hero .glass.hgl{display:block;justify-self:start;width:auto;max-width:360px}}
+@media(max-width:600px){
+ .hero .glass.hgl{display:none}
+ .hero .chip{font-size:14px;margin-bottom:10px}
+ .opnw{margin-bottom:12px}
+ .hero .en{font-size:13.5px;margin-bottom:10px}
+ .hero .lead{font-size:16px;line-height:1.6}
+ .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+ .btns .pill{justify-content:center;min-height:46px;font-size:15px;gap:8px;padding:0 12px}
+ .btns .pill i{width:28px;height:28px;font-size:14px}
+ .btns .pill i svg{width:15px;height:15px}
+ .btns .pill.w1{grid-column:1/-1}
+ .btns .pill.w1 i{order:2}
+}
 .fxon .fx{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease}
 .fxon .fx.in{opacity:1;transform:none}
 </style>
