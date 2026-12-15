@@ -78,6 +78,31 @@ a{color:inherit}.note{font-size:13px;color:var(--mut)}
 </section>
 
 <style>
+#banner{padding:28px 0 8px;background:var(--bg)}
+#banner[hidden]{display:none}
+.bn{position:relative}
+.bs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:none;border-radius:24px}
+.bs::-webkit-scrollbar{display:none}
+.bsl{flex:0 0 100%;scroll-snap-align:start;margin:0;background:light-dark(#e6eefa,#0f2448);border-radius:24px;overflow:hidden;box-shadow:var(--sh)}
+.bsl a{display:block}
+.bsl img{display:block;width:100%;height:clamp(300px,48vw,540px);object-fit:contain;background:light-dark(#e6eefa,#0f2448)}
+.bsl figcaption{padding:12px 18px;font-weight:600;font-size:16px;background:var(--alt)}
+.bnav{position:absolute;top:calc(50% - 40px);width:46px;height:46px;border-radius:50%;border:0;background:#ffffffe6;color:#0b2350;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.bnav:focus-visible{outline:3px solid #2f7de1}
+.bprev{left:10px}.bnext{right:10px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.dots button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:light-dark(#c5d4ea,#2a4473);cursor:pointer}
+.dots button.on{background:#2f7de1;width:26px;border-radius:999px}
+</style>
+<section id="banner" hidden aria-label="ข่าวรณรงค์">
+ <div class="w"><div class="bn">
+  <div class="bs" id="bs" tabindex="0"></div>
+  <button class="bnav bprev" id="bprev" aria-label="รูปก่อนหน้า">‹</button><button class="bnav bnext" id="bnext" aria-label="รูปถัดไป">›</button>
+ </div><div class="dots" id="dots"></div></div>
+</section>
+
+
+<style>
 #services{background:var(--bg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
 .svc{background:var(--alt);border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -265,7 +290,8 @@ details .d{color:var(--mut);margin:0 0 6px;font-size:16px}
 .nw .c{height:8px;background:var(--gold)}
 .nw div.b{padding:18px}
 .nw small{color:var(--gold);font-weight:700}
-.nw h3{font-size:19px;margin:.3em 0}.nw .more{display:inline-block;margin-top:10px;font-weight:700;color:#2f7de1;text-decoration:none;min-height:44px;line-height:44px}.nw p{margin:0;color:var(--mut);font-size:16px}
+.nw h3{font-size:19px;margin:.3em 0}.ng{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}.ng img{flex:0 0 100%;scroll-snap-align:start;width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:light-dark(#e6eefa,#0f2448)}.nw .cnt{font-size:13px;color:var(--mut);padding:6px 18px 0}
+.nw .more{display:inline-block;margin-top:10px;font-weight:700;color:#2f7de1;text-decoration:none;min-height:44px;line-height:44px}.nw p{margin:0;color:var(--mut);font-size:16px}
 </style>
 <section id="news">
  <div class="w">
@@ -387,10 +413,30 @@ const fallback=[
 ];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grid=document.getElementById('newsGrid'),nnote=document.getElementById('newsNote');
+function imgUrl(u){u=String(u||'').trim();const m=u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/);if(/drive\.google\.com|docs\.google\.com/.test(u)&&m)return 'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600';return /^https?:\/\//.test(u)?u:''}
+const imgs=s=>String(s||'').split(/[,\s]+/).map(imgUrl).filter(Boolean);
+function drawBanner(rows){
+ const sl=[];rows.forEach(r=>{if(/^(ใช่|yes|y)$/i.test((r[7]||'').trim()))imgs(r[6]).forEach(u=>sl.push([u,r[2],r[4]]))});
+ const sec=document.getElementById('banner');if(!sl.length){sec.hidden=true;return}
+ const bs=document.getElementById('bs'),dots=document.getElementById('dots');
+ bs.innerHTML=sl.map(s=>{const im=`<img src="${esc(s[0])}" alt="${esc(s[1])}" loading="lazy">`;return `<figure class="bsl">${/^https?:\/\//.test(s[2]||'')?`<a href="${esc(s[2])}">${im}</a>`:im}<figcaption>${esc(s[1])}</figcaption></figure>`}).join('');
+ sec.hidden=false;
+ const many=sl.length>1;['bprev','bnext'].forEach(id=>document.getElementById(id).hidden=!many);
+ dots.innerHTML=many?sl.map((_,i)=>`<button aria-label="รูปที่ ${i+1}"></button>`).join(''):'';
+ const go=i=>{const n=sl.length;i=(i+n)%n;bs.scrollTo({left:i*bs.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+ const cur=()=>Math.round(bs.scrollLeft/Math.max(1,bs.clientWidth));
+ const mark=()=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==cur()));
+ bs.addEventListener('scroll',()=>requestAnimationFrame(mark));mark();
+ document.getElementById('bprev').onclick=()=>go(cur()-1);document.getElementById('bnext').onclick=()=>go(cur()+1);
+ [...dots.children].forEach((d,i)=>d.onclick=()=>go(i));
+ bs.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')go(cur()-1);if(e.key=='ArrowRight')go(cur()+1)});
+ if(many&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let hold=false;bs.addEventListener('pointerenter',()=>hold=true);bs.addEventListener('pointerleave',()=>hold=false);bs.addEventListener('touchstart',()=>hold=true,{passive:true});setInterval(()=>{if(!hold&&!document.hidden)go(cur()+1)},6000)}
+}
 function drawNews(rows){
  grid.innerHTML=rows.slice(0,6).map(n=>{
+  const im=imgs(n[6]);const gal=im.length?`<div class="ng">${im.map(u=>`<img src="${esc(u)}" alt="${esc(n[2])}" loading="lazy">`).join('')}</div>${im.length>1?`<div class="cnt">${im.length} รูป · ปัดเพื่อดูรูปถัดไป</div>`:''}`:'<div class="c"></div>';
   const link=/^https?:\/\//.test(n[4]||'')?`<a class="more" href="${esc(n[4])}">อ่านต่อ →</a>`:'';
-  return `<article class="nw"><div class="c"></div><div class="b"><small>${esc(n[1])}${n[0]?' · '+esc(n[0]):''}</small><h3>${esc(n[2])}</h3><p>${esc(n[3])}</p>${link}</div></article>`}).join('');
+  return `<article class="nw">${gal}<div class="b"><small>${esc(n[1])}${n[0]?' · '+esc(n[0]):''}</small><h3>${esc(n[2])}</h3><p>${esc(n[3])}</p>${link}</div></article>`}).join('');
 }
 function parseCSV(t){
  const out=[];let row=[],f='',q=false;
@@ -409,7 +455,7 @@ if(NEWS_CSV){
  fetch(NEWS_CSV).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
   const rows=parseCSV(t).slice(1).map(r=>r.map(x=>x.trim())).filter(r=>r[2]&&!/^(ไม่|no|n)$/i.test(r[5]||''));
   rows.sort((a,b)=>toDate(b[0])-toDate(a[0]));
-  if(rows.length){drawNews(rows);nnote.textContent=''}else nnote.textContent='';
+  drawBanner(rows);if(rows.length){drawNews(rows);nnote.textContent=''}else nnote.textContent='';
  }).catch(()=>{nnote.textContent=''});
 }else nnote.textContent='ข่าวตัวอย่าง';
 
