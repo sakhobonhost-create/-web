@@ -34,6 +34,10 @@ td,th{padding:7px 4px;border-bottom:1px solid #f6e3ea;text-align:left}th{color:#
 .note{font-size:13px;color:#7a5a66;margin-top:8px}
 .err{color:#b3123f;font-size:14px;margin-top:8px}
 .hide{display:none}
+.appt{background:linear-gradient(120deg,#0f8f62,#22b57d);color:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.appt .d{font-size:26px;font-weight:700;line-height:1.2}.appt.soon{background:linear-gradient(120deg,#c2185b,#e8538a)}
+.btn2{display:block;text-align:center;text-decoration:none;font-weight:600;border-radius:12px;padding:11px;margin-top:8px;border:2px solid #0f8f62;color:#0b6b49;background:#fff}
+select{width:100%;padding:11px 12px;border:1.5px solid #f0cfdc;border-radius:12px;font:inherit;background:#fffafc}
 .prev{margin-top:12px;padding:12px;border-radius:12px;font-size:15px;line-height:1.6}
 .prev.g{background:#dcf5ea;color:#0b6b49;border:2px solid #7fd3a8}
 .prev.r{background:#fde4ee;color:#b3123f;border:2px solid #f7a8b4}
@@ -85,6 +89,22 @@ svg text{font-family:Prompt,sans-serif}
       <div class="box"><span class="sub">อีกประมาณ</span><b id="left"></b></div>
     </div>
     <div class="box" style="margin-top:10px"><span class="sub">ช่วงฝากครรภ์ตามเกณฑ์</span><b id="visit"></b></div>
+  </div>
+
+  <div class="card">
+    <h2>📅 นัดครั้งถัดไป</h2>
+    <div id="apptShow"></div>
+    <div id="apptForm">
+      <div class="row">
+        <div><label>วันนัด</label><input type="date" id="apDate"></div>
+        <div><label>เวลา</label><input type="time" id="apTime" value="09:00"></div>
+      </div>
+      <label>สถานที่</label>
+      <select id="apPlace"><option>รพ.สต.สาคอบน</option><option>รพ.มายอ</option><option>รพ.ปัตตานี</option><option value="other">อื่น ๆ</option></select>
+      <input type="text" id="apOther" class="hide" maxlength="60" placeholder="ระบุสถานที่" style="margin-top:8px">
+      <div id="apErr" class="err"></div>
+      <button class="grn" onclick="saveAppt()">บันทึกวันนัด</button>
+    </div>
   </div>
 
   <div class="card">
@@ -205,6 +225,50 @@ function prevW(){
   if(o.e)h+='<br><span style="font-size:13px">ช่วงเพิ่มดีที่ '+o.gw+' สัปดาห์: '+o.e[0].toFixed(1)+' ถึง '+o.e[1].toFixed(1)+' กก.</span>';
   el.className='prev '+o.c;el.innerHTML=h;
 }
+// ---------- นัดครั้งถัดไป + เตือนในปฏิทินมือถือ ----------
+function saveAppt(){
+  var d=load(),dt=$('apDate').value,tm=$('apTime').value||'09:00',pl=$('apPlace').value,err='';
+  if(pl==='other')pl=$('apOther').value.trim().slice(0,60);
+  if(!dt||pd(dt)<today())err='กรุณาเลือกวันนัด (ตั้งแต่วันนี้ขึ้นไป)';else if(!pl)err='กรุณาระบุสถานที่';
+  $('apErr').textContent=err;if(err)return;
+  d.appt={d:dt,t:tm,p:pl};save(d);render();
+}
+function editAppt(){var a=load().appt||{};$('apDate').value=a.d||'';$('apTime').value=a.t||'09:00';
+  var known=['รพ.สต.สาคอบน','รพ.มายอ','รพ.ปัตตานี'];$('apPlace').value=!a.p||known.indexOf(a.p)>=0?(a.p||known[0]):'other';
+  $('apOther').value=known.indexOf(a.p)<0?(a.p||''):'';$('apOther').classList.toggle('hide',$('apPlace').value!=='other');
+  $('apptForm').classList.remove('hide');$('apptShow').innerHTML='';}
+function icsText(a){ // เวลาไทย (UTC+7) แปลงเป็น UTC ให้ปฏิทินทุกยี่ห้ออ่านตรงกัน
+  var y=+a.d.slice(0,4),m=+a.d.slice(5,7),dd=+a.d.slice(8,10),h=+a.t.slice(0,2),mi=+a.t.slice(3,5);
+  var z=function(ms){return new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'};
+  var st=Date.UTC(y,m-1,dd,h-7,mi),clean=function(x){return String(x).replace(/[\\;,]/g,' ').replace(/[\r\n]+/g,' ')};
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//rpst-sakhobon//mom//TH','BEGIN:VEVENT',
+    'UID:'+z(st)+'-mom@sakhobon','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(st),'DTEND:'+z(st+3600e3),
+    'SUMMARY:นัดฝากครรภ์ '+clean(a.p),'LOCATION:'+clean(a.p),'DESCRIPTION:นำสมุดสีชมพูและบัตรประชาชนไปด้วย',
+    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:พรุ่งนี้มีนัดฝากครรภ์','END:VALARM',
+    'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:อีก 2 ชั่วโมงมีนัดฝากครรภ์','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function gcalUrl(a){
+  var p=a.d.replace(/-/g,''),t=a.t.replace(':','')+'00',hh=Math.min(+a.t.slice(0,2)+1,23);
+  var end=p+'T'+String(hh).padStart(2,'0')+a.t.slice(3,5)+'00';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('นัดฝากครรภ์ '+a.p)+
+    '&dates='+p+'T'+t+'/'+end+'&ctz=Asia/Bangkok&location='+encodeURIComponent(a.p)+'&details='+encodeURIComponent('นำสมุดสีชมพูและบัตรประชาชนไปด้วย');
+}
+function renderAppt(d){
+  var a=d.appt;if(!a||pd(a.d)<today()){
+    $('apptShow').innerHTML=a?'<div class="tip">นัดครั้งก่อน ('+th(pd(a.d))+') ผ่านไปแล้ว ใส่วันนัดครั้งใหม่ได้เลยค่ะ</div>':'<div class="tip">ใส่วันนัดที่ จนท. นัดไว้ แล้วกดเพิ่มลงปฏิทิน มือถือจะเตือนก่อนวันนัด 1 วัน</div>';
+    $('apptForm').classList.remove('hide');return;}
+  $('apptForm').classList.add('hide');
+  var left=days(today(),pd(a.d)),w=pd(a.d).toLocaleDateString('th-TH',{weekday:'long'});
+  var when=left===0?'วันนี้':left===1?'พรุ่งนี้':'อีก '+left+' วัน';
+  var ics='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsText(a));
+  $('apptShow').innerHTML='<div class="appt'+(left<=1?' soon':'')+'"><div style="font-size:14px;opacity:.9">'+when+'</div><div class="d">'+w+' '+th(pd(a.d))+'</div><div>เวลา '+esc(a.t)+' น. • '+esc(a.p)+'</div></div>'+
+    '<a class="btn2" href="'+ics+'" download="nat-fakkhan.ics">📲 เพิ่มลงปฏิทินมือถือ (เตือนก่อน 1 วัน)</a>'+
+    '<a class="btn2" href="'+gcalUrl(a)+'" target="_blank" rel="noopener">📅 เพิ่มใน Google Calendar</a>'+
+    '<div class="tip">ถ้ากดแล้วไม่มีอะไรขึ้น ให้กด ⋯ มุมขวาบนของไลน์ → เปิดในเบราว์เซอร์ แล้วกดอีกครั้ง • นำสมุดสีชมพูไปทุกครั้ง</div>'+
+    '<button class="lnk" style="text-align:left" onclick="editAppt()">เปลี่ยนวันนัด</button>';
+}
+
 function addW(){
   var d=load(),dt=$('wDate').value,v=parseFloat($('wVal').value),err='';
   if(!dt||pd(dt)>today())err='วันที่ชั่งต้องไม่เกินวันนี้';
@@ -256,6 +320,7 @@ function render(){
     if(tips.length)rh+='<div class="tip">'+tips.join('<br>')+'</div>';
     rh+='<div class="tip"><b>มาฝากครรภ์ตามนัดทุกครั้ง</b> และบอก จนท. ทุกครั้งที่มารับบริการ ถ้าอาการเปลี่ยนแปลงรีบมาก่อนนัดได้เลย</div>';}
   $('riskSum').innerHTML=rh;
+  renderAppt(d);
   var bmi=d.pre/Math.pow(d.ht/100,2),r=range(bmi);
   var h='<div class="sub">BMI ก่อนท้อง <b>'+bmi.toFixed(1)+'</b> • ใช้กราฟกลุ่ม <b>'+r.name+'</b> ('+r.cut+')</div>';
   var noChart=false;
@@ -277,6 +342,7 @@ function render(){
 }
 $('wDate').value=iso(today());$('wDate').max=iso(today());$('lmp').max=iso(today());
 buildRiskBox([]);
+$('apDate').min=iso(today());$('apPlace').addEventListener('change',function(){$('apOther').classList.toggle('hide',this.value!=='other')});
 $('wDate').addEventListener('input',prevW);$('wVal').addEventListener('input',prevW);$('wDate').addEventListener('change',prevW);
 render();
 </script>
