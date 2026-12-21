@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ตารางเวร อสม. สาคอบน</title>
+<meta name="claude:search" content="ตารางเวร อสม. รพ.สต.สาคอบน เลือกชื่อเพื่อดูวันเวรของตัวเอง ดูเวรรายคนหรือรายวันทั้งเดือน และคัดลอกรายชื่อเวรไปส่ง LINE. Volunteer duty roster, monthly shift calendar.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08211f);--ink:light-dark(#10302d,#e8f5f2);--soft:light-dark(#e3f3ef,#123531);--line:light-dark(#b9d8d1,#2b5650);--band:light-dark(#00695f,#004a43);--hit:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sarabun,sans-serif;overflow-x:clip}
+h1,h2{font-family:Prompt,Sarabun,sans-serif;font-weight:600;line-height:1.25;margin:0}h2{font-size:23px}p{margin:0}
+.w{max-width:820px;margin:auto;padding:22px 16px}
+button,select{font:inherit;color:inherit;min-height:48px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.v{flex:none;border-radius:6px;padding:0 8px;font-size:15px;font-weight:600;color:#fff;background:#4a5a58}
+.v1{background:#0b5cad}.v2{background:#a8327a}.v3{background:#a34a00}
+small{display:block;font-size:14px;font-weight:400}
+header{background:var(--band);color:#fff}h1{font-size:32px}
+#news{margin-top:12px;border:1px solid #ffffff80;border-radius:10px;padding:8px 12px;white-space:pre-line}
+#day{background:#fff;color:#10302d;border-radius:14px;padding:16px;margin-top:16px}
+#day h2{margin:2px 0 8px}#day ul{list-style:none;margin:0;padding:0}
+#day li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:20px;font-weight:600;padding:7px 0;border-top:1px solid #cfe3de}
+#copy{width:100%;margin-top:10px;border:0;border-radius:10px;background:#00695f;color:#fff;font-weight:600}
+#me{background:var(--soft)}
+#who{width:100%;margin-top:10px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px}
+#mine{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#mine button{background:var(--hit);color:#10302d;border:0;border-radius:12px;padding:12px;text-align:left;line-height:1.3}
+#mine b{display:block;font:600 28px/1.2 Prompt,sans-serif}#mine p{grid-column:1/-1}
+#mon{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}
+#mon button,#tabs button{border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600}
+#mon button:disabled{opacity:.35}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#tabs [aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+#all h3{display:flex;justify-content:space-between;align-items:center;margin:20px 0 4px}
+#all h3 .v{font-size:18px;padding:2px 12px}
+#all h3 button{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 14px;font-size:15px}
+.r{display:flex;gap:6px;align-items:center;padding:7px 8px;border-top:1px solid var(--line);font-size:18px}
+.r span{flex:1}.r b{flex:none;width:76px;background:var(--soft);border-radius:8px;text-align:center;padding:4px 0;font-size:17px}
+.r.hit{background:var(--hit);color:#10302d}.r.hit b{background:#fff}
+#cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+#cal>b{text-align:center;font-size:15px}
+#cal button,#cal .off{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:5px 2px;text-align:center;font-size:13px;line-height:1.5;display:flex;flex-direction:column}
+#cal strong{font:600 19px/1.3 Prompt,sans-serif}#cal span{overflow:hidden;white-space:nowrap}
+#cal .off{background:var(--soft)}#cal .clinic strong{color:light-dark(#00695f,#7fe0cf);text-decoration:underline}
+#cal .sel{box-shadow:0 0 0 3px var(--band)}#cal .hit{background:var(--hit);color:#10302d}#cal .hit strong{color:#10302d}
+@media(min-width:700px){#cal button,#cal .off{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="w"><h1>ตารางเวร อสม.</h1>
+<p>รพ.สต.สาคอบน</p><p>เวลา 08.00–12.00 น.</p><p id="news" hidden></p>
+<section id="day" aria-live="polite"><p id="lab">กำลังโหลดตารางเวร</p><h2 id="dt"></h2><ul id="ppl"></ul><button id="copy" hidden>คัดลอกไปส่ง LINE</button></section>
+</div></header>
+<main id="main" hidden>
+<section id="me"><div class="w"><h2><label for="who">เวรของฉันวันไหน</label></h2><select id="who"></select><div id="mine"></div></div></section>
+<section><div class="w"><div id="mon"><button id="prev" aria-label="เดือนก่อน">‹</button><h2 id="mt"></h2><button id="next" aria-label="เดือนถัดไป">›</button></div>
+<div id="tabs"><button id="t1" aria-pressed="true">ดูรายคน</button><button id="t2" aria-pressed="false">ดูรายวัน</button></div>
+<div id="all"></div>
+<div id="byday" hidden><p>แตะวันที่เพื่อดูรายชื่อ วันที่ขีดเส้นใต้คือวันคลินิก</p><div id="cal"></div></div></div></section>
+</main>
+<script>
+// วางลิงก์เว็บแอป (ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย ' '
+const LINK = 'วางลิงก์ตรงนี้';
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],S=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const wd=d=>new Date(d+'T00:00Z').getUTCDay(),dd=d=>+d.slice(8),mn=d=>M[+d.slice(5,7)-1],yr=d=>+d.slice(0,4)+543;
+const key=r=>r.n+'|'+r.m,first=n=>n.replace(/^(นางสาว|นาง|นาย|น\.ส\.)\s*/,'').split(/\s+/)[0]||n;
+const chip=m=>`<span class="v v${E(m)}">หมู่ ${E(m)}</span>`;
+let X,months,ym,sel,next,me='';
+try{me=localStorage.getItem('vhw-me')||''}catch{}
+const on=d=>X.rows.filter(r=>r.d==d);
+const copy=async(b,t)=>{let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch{
+    const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();
+    try{ok=document.execCommand('copy')}catch{}a.remove()}
+  b.textContent=ok?'คัดลอกแล้ว':'คัดลอกไม่ได้'};
+const draw=()=>{
+  const list=on(sel),mo=X.rows.filter(r=>r.d.startsWith(ym)),i=months.indexOf(ym);
+  $('lab').textContent=sel==X.today?'เวรวันนี้':sel==next?'เวรครั้งถัดไป':'เวรวันที่เลือก';
+  $('dt').textContent=`วัน${D[wd(sel)]}ที่ ${dd(sel)} ${mn(sel)} ${yr(sel)}`;
+  $('ppl').innerHTML=list.map(r=>`<li><div>${E(r.n)}${r.note?`<small>${E(r.note)}</small>`:''}</div>${chip(r.m)}</li>`).join('');
+  $('copy').hidden=!list.length;$('copy').textContent='คัดลอกไปส่ง LINE';
+  const mine=X.rows.filter(r=>key(r)==me&&r.d>=X.today).slice(0,4);
+  $('mine').innerHTML=mine.length?mine.map(r=>`<button data-d="${r.d}">วัน${D[wd(r.d)]}<b>${dd(r.d)} ${mn(r.d)}</b>08.00–12.00 น.</button>`).join(''):`<p>${me?'ยังไม่มีเวรที่จะถึง':'เลือกชื่อแล้ววันเวรจะขึ้นตรงนี้'}</p>`;
+  $('mt').textContent=`${mn(ym+'-01')} ${yr(ym)}`;$('prev').disabled=i<1;$('next').disabled=i>=months.length-1;
+  const pp=new Map();for(const r of mo){if(!pp.has(key(r)))pp.set(key(r),{...r,ds:[]});pp.get(key(r)).ds.push(r.d)}
+  const vs=[...new Set([...pp.values()].map(p=>p.m))].sort();
+  $('all').innerHTML=vs.map(m=>`<h3>${chip(m)}<button data-m="${E(m)}">คัดลอกหมู่ ${E(m)}</button></h3>`+[...pp.values()].filter(p=>p.m==m).sort((a,b)=>a.n.localeCompare(b.n,'th',{numeric:true})).map(p=>`<div class="r ${key(p)==me?'hit':''}"><span>${E(p.n)}</span>${p.ds.map(d=>`<b>${S[wd(d)]} ${dd(d)}</b>`).join('')}</div>`).join('')).join('');
+  let h=S.slice(1,6).map(x=>`<b>${x}</b>`).join(''),f=true;
+  const n=new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5),0)).getUTCDate();
+  for(let d=1;d<=n;d++){const s=ym+'-'+String(d).padStart(2,'0'),w=wd(s);if(w<1||w>5)continue;
+    if(f){h+='<i></i>'.repeat(w-1);f=false}
+    const l=on(s);h+=l.length?`<button data-d="${s}" class="${w==3||w==4?'clinic ':''}${s==sel?'sel ':''}${l.some(r=>key(r)==me)?'hit':''}"><strong>${d}</strong>${l.map(r=>`<span>${E(first(r.n))}</span>`).join('')}</button>`:`<div class="off"><strong>${d}</strong>${X.holidays[s]?'วันหยุด':'ไม่มีเวร'}</div>`}
+  $('cal').innerHTML=h;
+};
+const start=x=>{X=x;X.rows.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  if(X.notice.length){$('news').hidden=false;$('news').textContent=X.notice.join('\n')}
+  if(!X.rows.length){$('lab').textContent='ยังไม่ได้จัดเวรของเดือนนี้';return}
+  months=[...new Set(X.rows.map(r=>r.d.slice(0,7)))];
+  next=(X.rows.find(r=>r.d>=X.today)||X.rows.at(-1)).d;sel=next;ym=next.slice(0,7);
+  const ps=[...new Map(X.rows.map(r=>[key(r),r])).values()].sort((a,b)=>a.n.localeCompare(b.n,'th',{numeric:true}));
+  if(!ps.some(p=>key(p)==me))me='';
+  $('who').innerHTML='<option value="">แตะเพื่อเลือกชื่อ</option>'+[...new Set(ps.map(p=>p.m))].sort().map(m=>`<optgroup label="หมู่ ${E(m)}">`+ps.filter(p=>p.m==m).map(p=>`<option value="${E(key(p))}">${E(p.n)}</option>`).join('')+'</optgroup>').join('');
+  $('who').value=me;$('main').hidden=false;draw()};
+const tab=p=>{$('all').hidden=!p;$('byday').hidden=p;$('t1').setAttribute('aria-pressed',p);$('t2').setAttribute('aria-pressed',!p)};
+$('t1').onclick=()=>tab(true);$('t2').onclick=()=>tab(false);
+$('prev').onclick=()=>{ym=months[months.indexOf(ym)-1];draw()};$('next').onclick=()=>{ym=months[months.indexOf(ym)+1];draw()};
+$('who').onchange=e=>{me=e.target.value;try{localStorage.setItem('vhw-me',me)}catch{}draw()};
+for(const id of['cal','mine'])$(id).onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;draw();$('day').scrollIntoView({block:'center'})};
+$('copy').onclick=()=>copy($('copy'),`เวร อสม. ${$('dt').textContent}\nเวลา 08.00–12.00 น. ที่ รพ.สต.สาคอบน\n`+on(sel).map((r,j)=>`${j+1}. ${r.n} (หมู่ ${r.m})`).join('\n'));
+$('all').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const g={};
+  X.rows.filter(r=>r.d.startsWith(ym)&&r.m==b.dataset.m).forEach(r=>(g[r.n]=g[r.n]||[]).push(`${S[wd(r.d)]} ${dd(r.d)}`));
+  copy(b,`เวร อสม. หมู่ ${b.dataset.m} ${$('mt').textContent}\nเวลา 08.00–12.00 น. ที่ รพ.สต.สาคอบน\n`+Object.entries(g).map(([n,d])=>`${n}: ${d.join(' และ ')}`).join('\n'))};
+if(!/^https:.*\/exec$/.test(LINK.trim()))$('lab').textContent='ยังไม่ได้ใส่ลิงก์ /exec ในไฟล์ duty.html';
+else fetch(LINK.trim()+'?data=1').then(r=>r.json()).then(start).catch(()=>{$('lab').textContent='โหลดตารางเวรไม่ได้ ลองปิดแล้วเปิดใหม่'});
+}
+</script></body></html>
