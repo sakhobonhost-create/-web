@@ -27,6 +27,10 @@ header{background:var(--band);color:#fff}h1{font-size:32px}
 #who{width:100%;margin-top:10px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px}
 #mine{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #mine button{background:var(--hit);color:#10302d;border:0;border-radius:12px;padding:12px;text-align:left;line-height:1.3}
+#ck{margin-top:12px;background:var(--bg);border:2px solid var(--band);border-radius:14px;padding:14px}
+#ck button{width:100%;margin-top:8px;border:0;border-radius:12px;background:var(--band);color:#fff;font:600 20px Prompt,sans-serif;min-height:56px}
+#ck button.o{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+#ck p{font-size:16px}#ckmsg{font-weight:700;margin-top:6px}
 #mine b{display:block;font:600 28px/1.2 Prompt,sans-serif}#mine p{grid-column:1/-1}
 #mon{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}
 #mon button,#tabs button{border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600}
@@ -53,7 +57,7 @@ header{background:var(--band);color:#fff}h1{font-size:32px}
 <section id="day" aria-live="polite"><p id="lab">กำลังโหลดตารางเวร</p><h2 id="dt"></h2><ul id="ppl"></ul><button id="copy" hidden>คัดลอกไปส่ง LINE</button></section>
 </div></header>
 <main id="main" hidden>
-<section id="me"><div class="w"><h2><label for="who">เวรของฉันวันไหน</label></h2><select id="who"></select><div id="mine"></div></div></section>
+<section id="me"><div class="w"><h2><label for="who">เวรของฉันวันไหน</label></h2><select id="who"></select><div id="ck" hidden></div><div id="mine"></div></div></section>
 <section><div class="w"><div id="mon"><button id="prev" aria-label="เดือนก่อน">‹</button><h2 id="mt"></h2><button id="next" aria-label="เดือนถัดไป">›</button></div>
 <div id="tabs"><button id="t1" aria-pressed="true">ดูรายคน</button><button id="t2" aria-pressed="false">ดูรายวัน</button></div>
 <div id="all"></div>
@@ -61,7 +65,7 @@ header{background:var(--band);color:#fff}h1{font-size:32px}
 </main>
 <script>
 // วางลิงก์เว็บแอป (ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย ' '
-const LINK = 'https://script.google.com/macros/s/AKfycbwCK7E2H99-l7et1hmlmlM_A7Vo--JQv4P7kW6OkMnrQp6wPz3oFJVm5flO-biGf5RXCQ/exec';
+const LINK = 'วางลิงก์ตรงนี้';
 </script>
 <script>
 {
@@ -79,7 +83,27 @@ const copy=async(b,t)=>{let ok=false;
     const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();
     try{ok=document.execCommand('copy')}catch{}a.remove()}
   b.textContent=ok?'คัดลอกแล้ว':'คัดลอกไม่ได้'};
+const DEV=(()=>{try{let d=localStorage.getItem('vhw-dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('vhw-dev',d)}return d}catch{return ''}})();
+let ckMsg='';
+const drawCk=()=>{const box=$('ck'),can=typeof LINK!=='undefined'&&X.check&&X.check.on;
+  const duty=me&&X.rows.some(r=>r.d==X.today&&key(r)==me);
+  box.hidden=!(can&&duty);if(box.hidden)return;
+  const c=(X.checks||[]).find(r=>key(r)==me);
+  box.innerHTML=`<p>เวรวันนี้ เช็คอินได้ ${E(X.check.from)}–${E(X.check.to)} น. ต้องอยู่ใกล้ รพ.สต. ไม่เกิน ${E(X.check.radius)} เมตร</p>`+
+   (!c?'<button data-t="in">เช็คอินเข้าเวร</button>':c.out?`<p id="ckmsg">มา ${E(c.in)} น. กลับ ${E(c.out)} น. ขอบคุณค่ะ</p>`:`<p id="ckmsg">เช็คอินแล้ว ${E(c.in)} น.</p><button class="o" data-t="out">เช็คเอาต์ตอนกลับ</button>`)+
+   (ckMsg?`<p id="ckmsg">${E(ckMsg)}</p>`:'')};
+const check=t=>{const b=$('ck').querySelector('button');if(b){b.disabled=true;b.textContent='กำลังหาตำแหน่ง รอสักครู่...'}
+  const fail=m=>{ckMsg=m;drawCk()};
+  if(!navigator.geolocation)return fail('มือถือเครื่องนี้ไม่รองรับการหาตำแหน่ง ใช้ใบเซ็นชื่อแทนได้ค่ะ');
+  navigator.geolocation.getCurrentPosition(p=>{const [n,m]=me.split('|');
+    fetch(LINK.trim(),{method:'POST',body:JSON.stringify({type:t,n,m,lat:p.coords.latitude,lng:p.coords.longitude,dev:DEV})})
+    .then(r=>r.json()).then(r=>{ckMsg=r.ok?"":r.msg;return fetch(LINK.trim()+'?data=1').then(r=>r.json()).then(x=>{X.checks=x.checks;drawCk()})})
+    .catch(()=>fail('ส่งข้อมูลไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'))},
+   e=>fail(e.code==1?'ยังไม่ได้อนุญาตตำแหน่ง ให้เปิดการตั้งค่ามือถือ อนุญาตตำแหน่งให้เบราว์เซอร์ แล้วกดใหม่':'หาตำแหน่งไม่ได้ ออกไปที่โล่งแล้วลองใหม่'),
+   {enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+$('ck').onclick=e=>{const b=e.target.closest('[data-t]');if(b)check(b.dataset.t)};
 const draw=()=>{
+  drawCk();
   const list=on(sel),mo=X.rows.filter(r=>r.d.startsWith(ym)),i=months.indexOf(ym);
   $('lab').textContent=sel==X.today?'เวรวันนี้':sel==next?'เวรครั้งถัดไป':'เวรวันที่เลือก';
   $('dt').textContent=`วัน${D[wd(sel)]}ที่ ${dd(sel)} ${mn(sel)} ${yr(sel)}`;
@@ -110,7 +134,7 @@ const start=x=>{X=x;X.rows.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 const tab=p=>{$('all').hidden=!p;$('byday').hidden=p;$('t1').setAttribute('aria-pressed',p);$('t2').setAttribute('aria-pressed',!p)};
 $('t1').onclick=()=>tab(true);$('t2').onclick=()=>tab(false);
 $('prev').onclick=()=>{ym=months[months.indexOf(ym)-1];draw()};$('next').onclick=()=>{ym=months[months.indexOf(ym)+1];draw()};
-$('who').onchange=e=>{me=e.target.value;try{localStorage.setItem('vhw-me',me)}catch{}draw()};
+$('who').onchange=e=>{me=e.target.value;ckMsg='';try{localStorage.setItem('vhw-me',me)}catch{}draw()};
 for(const id of['cal','mine'])$(id).onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;draw();$('day').scrollIntoView({block:'center'})};
 $('copy').onclick=()=>copy($('copy'),`เวร อสม. ${$('dt').textContent}\nเวลา 08.00–12.00 น. ที่ รพ.สต.สาคอบน\n`+on(sel).map((r,j)=>`${j+1}. ${r.n} (หมู่ ${r.m})`).join('\n'));
 $('all').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const g={};
