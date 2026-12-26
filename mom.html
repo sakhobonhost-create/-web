@@ -2,54 +2,718 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ตัวอย่าง สมุดคุณแม่</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D9578B">
+<title>สมุดคุณแม่ | รพ.สต.สาคอบน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  body{margin:0 auto;max-width:440px;padding:16px 16px 96px;font-family:'Noto Sans Thai Looped','Prompt',sans-serif;background:radial-gradient(circle at top right,#FFE8F1 0%,#FFF5F8 45%,#FFF9FB 100%);color:#2D1B24}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .top small{color:#6B5360;font-size:13px}
-  .top h1{margin:0;font:700 24px 'Prompt';background:linear-gradient(135deg,#D81B60,#F06292);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .hero{position:relative;overflow:hidden;display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#EC407A,#D81B60 55%,#AD1457);color:#fff;border-radius:28px;padding:20px;box-shadow:0 14px 28px rgba(216,27,96,.28);margin-bottom:14px}
-  .hero b{display:block;font:700 28px 'Prompt'}
-  .card{background:#fff;border-radius:22px;overflow:hidden;border:1.5px solid #F6DDE7;box-shadow:0 8px 22px rgba(216,27,96,.07);margin-bottom:14px}
-  .hd{padding:12px 16px;color:#fff;font:600 17px 'Prompt'}
-  .hd.grn{background:linear-gradient(120deg,#26A679,#0E7A55)}
-  .hd.pur{background:linear-gradient(120deg,#8B6CE0,#5B3AA8)}
-  .body{padding:14px 16px}
-  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-  .tile{border-radius:22px;padding:16px;border:1.5px solid #F9C6D8;background:linear-gradient(145deg,#FFE8F0,#FFF)}
-  .tile.org{border-color:#FAD5B0;background:linear-gradient(145deg,#FFF0E0,#FFF)}
-  .tile b{display:block;font:700 30px 'Prompt';color:#D81B60;line-height:1.15}
-  .tile.org b{color:#B4530A}
-  .danger{display:block;text-decoration:none;color:#fff;background:linear-gradient(120deg,#E5395A,#B71C3B);border-radius:20px;padding:15px 16px;box-shadow:0 8px 20px rgba(183,28,59,.25)}
-  .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid #F5DCE6;padding:8px 0 12px}
-  .nav .w{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font:600 13px 'Prompt';color:#6B5360}
-  .nav .active{background:#FFE8F1;color:#C2185B;border-radius:14px;padding:8px 4px;margin:0 6px}
+:root{--pink:#C2185B;--pinkD:#8E1245;--pinkL:#FDE4EE;--bg:#FFF7F9;--ink:#3A2430;--mut:#6E5A64;--line:#F3DCE6;--grn:#0E7A55;--grnL:#DDF5E9;--red:#B3123F;--redL:#FFE6E9;--org:#8A3D06;--orgL:#FFF1E0;--pur:#5B3AA8;--purL:#EFE7FF;--blu:#1F5FA0;--bluL:#E3F1FF;--yel:#6B4700;--yelL:#FFF4D4}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai Looped','Prompt',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55;max-width:520px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3,.pr{font-family:'Prompt',sans-serif}
+h2{font-size:20px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+h2 .hb{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 4px 12px}
+.top small{font-size:14px;color:var(--mut)}.top h1{font-size:22px;font-weight:700;line-height:1.3}
+.icon-btn{width:44px;height:44px;border-radius:22px;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.card{background:#fff;border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(142,18,69,.08);border:1.5px solid #F6E1EA}
+.c-pink{background:linear-gradient(160deg,#FFF0F6,#FFFFFF 70%);border-color:#F8C9DA}.c-pink h2{color:#8E1245}.c-pink .hb{background:#C2185B}
+.c-grn{background:linear-gradient(160deg,#E9F9F1,#FFFFFF 70%);border-color:#BDE8D3}.c-grn h2{color:#0B5E42}.c-grn .hb{background:#0E7A55}
+.c-org{background:linear-gradient(160deg,#FFF4E6,#FFFFFF 70%);border-color:#F6D3AE}.c-org h2{color:#8A3D06}.c-org .hb{background:#C2610C}
+.c-pur{background:linear-gradient(160deg,#F3EDFF,#FFFFFF 70%);border-color:#D9CCF8}.c-pur h2{color:#3A2470}.c-pur .hb{background:#5B3AA8}
+.c-blu{background:linear-gradient(160deg,#EAF4FF,#FFFFFF 70%);border-color:#C3DDF7}.c-blu h2{color:#174A7E}.c-blu .hb{background:#1F5FA0}
+.c-yel{background:linear-gradient(160deg,#FFF7DC,#FFFFFF 70%);border-color:#F2DE9C}.c-yel h2{color:#6B4700}.c-yel .hb{background:#B07D00}
+.hero{background:linear-gradient(140deg,#E0407F,#C2185B 55%,#9C1450);box-shadow:0 8px 20px rgba(194,24,91,.28);color:#fff;border-radius:24px;padding:20px;display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.hero .t1{font:700 24px 'Prompt';line-height:1.3}.hero p{font-size:16px}
+.sub{font-size:15px;color:var(--mut)}
+.tile-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tile{background:#fff;border-radius:20px;padding:16px;border:1.5px solid #F6E1EA;box-shadow:0 4px 14px rgba(142,18,69,.08);text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.tile b{font:700 24px 'Prompt'}
+.mini{display:flex;gap:14px;align-items:center}
+.cal{flex:none;width:62px;border-radius:14px;background:var(--pinkL);text-align:center;padding:8px 0;color:var(--pinkD)}
+.cal b{display:block;font:700 26px 'Prompt';line-height:1.1}.cal span{font-size:13px}
+.danger{display:flex;gap:12px;align-items:center;background:var(--redL);border-radius:18px;padding:14px 16px;color:#8E0E32;text-decoration:none;margin-bottom:14px}
+.danger b{font-family:'Prompt'}
+.baby{background:var(--purL);border-radius:12px;padding:10px 12px;font-size:15px;color:#3A2470;margin-top:10px}
+label{display:block;font-size:15px;color:var(--mut);margin:12px 0 6px}
+input,select{width:100%;height:52px;padding:0 14px;border:2px solid var(--line);border-radius:14px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #F48FB1;outline-offset:2px}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;font:600 17px 'Prompt';cursor:pointer;margin-top:14px;text-decoration:none;padding:0 16px}
+.pri{background:var(--pink);color:#fff}.out{background:#fff;color:var(--pinkD);border:2px solid var(--line)}
+.lnk{background:none;border:0;color:var(--mut);font:inherit;font-size:15px;text-decoration:underline;padding:12px 4px;cursor:pointer;min-height:44px}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.hide{display:none!important}
+.prev{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.6}
+.prev.g{background:var(--grnL);color:#0B5E42}.prev.r{background:var(--redL);color:#8E0E32}.prev.n{background:#F8F0F3;color:var(--mut)}
+.pill{display:inline-block;border-radius:20px;padding:3px 12px;font-size:14px;font-weight:600}
+.ok{background:var(--grnL);color:#0B5E42}.lo{background:var(--orgL);color:var(--org)}.hi{background:var(--redL);color:var(--red)}
+.risk-item{background:var(--orgL);border-radius:14px;padding:12px 14px;margin-top:8px}
+.risk-item{border:1.5px solid #F6D3AE}.risk-item b{display:block;font:600 18px 'Prompt';color:var(--org)}.risk-item span{font-size:15px;color:#6E4A2E}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);margin:0;min-height:48px}
+.chk input{width:24px;height:24px;flex:none;accent-color:var(--pink)}
+.hist{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #F6E8EE;gap:8px}
+.hist:last-child{border-bottom:0}.hist .v{font:700 20px 'Prompt'}.hist .v.g{color:var(--grn)}.hist .v.r{color:var(--red)}
+.x{background:none;border:0;color:var(--mut);width:44px;height:44px;cursor:pointer;font-size:18px}
+.anc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.anc div{background:#fff;border:2px solid #F3DCE6;border-radius:14px;padding:10px 2px;text-align:center;color:var(--ink)}
+.anc b{display:block;font:700 24px 'Prompt';color:var(--pink)}.anc span{font-size:13px;color:var(--mut)}
+.anc .past{background:#F3EDFF;border-color:#E2D6FA}.anc .past b{color:#7A62B8}
+.anc .now{background:linear-gradient(150deg,#E0407F,#C2185B);border-color:#C2185B;box-shadow:0 6px 14px rgba(194,24,91,.3)}.anc .now b,.anc .now span{color:#fff}
+.note-row{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+.appt{background:var(--grnL);border-radius:16px;padding:14px;color:#0B5E42}
+.appt.soon{background:var(--pinkL);color:var(--pinkD)}
+.appt{box-shadow:inset 0 0 0 2px rgba(14,122,85,.15)}.appt .d{font:700 26px 'Prompt';line-height:1.3}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .btn{margin-top:10px;font-size:15px}
+.sm{display:flex;gap:14px;align-items:center}.ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.sm small{display:block;font:400 14px 'Noto Sans Thai Looped',sans-serif;color:var(--mut)}
+details.k{background:#fff;border-radius:20px;margin-bottom:12px;overflow:hidden;border:1.5px solid #F6E1EA;box-shadow:0 4px 14px rgba(142,18,69,.06)}
+details.k summary{list-style:none;cursor:pointer;padding:14px 18px;font:600 19px 'Prompt';display:flex;justify-content:space-between;align-items:center;min-height:56px}
+details.k summary::-webkit-details-marker{display:none}
+details.k summary:after{content:'+';font-size:24px;color:var(--pink)}details.k[open] summary:after{content:'–'}
+details.k .in{padding:0 18px 18px;font-size:16px}
+details.k ul{padding-left:20px}details.k li{margin:6px 0}
+.rec{display:flex;gap:12px;align-items:center;background:var(--purL);border-radius:20px;padding:16px 18px;margin-bottom:14px;border:0;width:100%;text-align:left;font:inherit;cursor:pointer;color:#3A2470}
+.rec b{font:600 17px 'Prompt'}
+.go{flex:none;height:40px;padding:0 16px;border-radius:20px;background:var(--pur);color:#fff;font:600 14px 'Prompt';display:flex;align-items:center}
+.foot{font-size:13px;color:var(--mut);margin:6px 4px 0;line-height:1.6}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom));z-index:9}
+nav .w{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;color:var(--mut);font:500 13px 'Prompt';cursor:pointer}
+nav button[aria-current=page]{color:var(--pink);font-weight:600}
+.bmi{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15px;margin-top:8px}
+.bmi td{padding:10px 12px;background:#fff}.bmi td:first-child{border-radius:12px 0 0 12px}.bmi td:last-child{border-radius:0 12px 12px 0;text-align:right;font:600 16px 'Prompt';white-space:nowrap}
+.bmi tr.me td{background:#5B3AA8;color:#fff}
+.goalbox{background:#fff;border-radius:16px;padding:14px;border:2px solid #D9CCF8}.goalbox b.big{display:block;font:700 26px 'Prompt';color:#3A2470;line-height:1.3}
+
+/* ===== การ์ดสีเข้ม: หัวการ์ดเป็นแถบสี ===== */
+.card[class*="c-"]{padding-top:0;overflow:hidden;border-width:0;box-shadow:0 6px 18px rgba(60,20,40,.12)}
+.card[class*="c-"]>h2{margin:0 -18px 16px;padding:14px 18px;color:#fff!important;font-size:20px}
+.card[class*="c-"]>h2 .hb{background:rgba(255,255,255,.22)!important}
+.c-pink{background:#FFF0F5!important}.c-pink>h2{background:linear-gradient(120deg,#E0407F,#B0124F)}
+.c-grn{background:#ECF9F2!important}.c-grn>h2{background:linear-gradient(120deg,#16A06F,#0B6B49)}
+.c-org{background:#FFF4E8!important}.c-org>h2{background:linear-gradient(120deg,#E07A1F,#A9480A)}
+.c-pur{background:#F4EFFF!important}.c-pur>h2{background:linear-gradient(120deg,#7B5BD6,#4A2C95)}
+.c-blu{background:#EDF5FF!important}.c-blu>h2{background:linear-gradient(120deg,#2F7FD0,#174A85)}
+.c-yel{background:#FFF8E1!important}.c-yel>h2{background:linear-gradient(120deg,#C99A12,#8A6200)}
+#homeAppt.c-grn{padding-top:18px;background:linear-gradient(135deg,#E3F7EC,#C9EEDB)!important}
+.card.mini.c-yel{padding-top:18px;background:linear-gradient(135deg,#FFF4CC,#FFE69A)!important}
+.tile{border:0!important;color:#fff!important}.tile .sub,.tile span{color:rgba(255,255,255,.92)!important}
+.tile-row .tile:first-child{background:linear-gradient(140deg,#E0407F,#B0124F)}
+.tile-row .tile:last-child{background:linear-gradient(140deg,#E07A1F,#A9480A)}
+.danger{background:linear-gradient(120deg,#D32F4F,#9E0E30);color:#fff;box-shadow:0 6px 16px rgba(179,18,63,.3)}
+.danger svg{stroke:#fff}
+.rec{background:linear-gradient(120deg,#7B5BD6,#4A2C95);color:#fff;box-shadow:0 6px 16px rgba(74,44,149,.3)}
+.rec .sub{color:rgba(255,255,255,.9)!important}.rec .go{background:#fff;color:#4A2C95}
+details.k{border:0}
+details.k summary{background:var(--kc-l)}
+details.k .ic{background:var(--kc)!important}details.k .ic svg{stroke:#fff}
+details.k[open] summary{background:var(--kc);color:#fff}details.k[open] summary small{color:rgba(255,255,255,.9)}
+details.k[open] summary:after{color:#fff}details.k[open] .ic{background:rgba(255,255,255,.22)!important}
+details.k .in{padding-top:14px}
+
+/* ===== แบบ A ชมพูพาสเทล ===== */
+:root{--pink:#C2185B;--pinkD:#8E1245;--pinkL:#FCE4EE;--line:#F3DCE6;--bg:#FFF7F9}
+body{background:#FFF7F9}
+.card[class*="c-"]{background:#fff!important;border:1.5px solid #F6DDE7!important;box-shadow:0 4px 14px rgba(142,18,69,.07)}
+.card[class*="c-"]>h2{background:#FCE4EE!important;color:#8E1245!important;border-bottom:1.5px solid #F6D3E1}
+.card[class*="c-"]>h2 .hb{background:#D9578B!important}
+#homeAppt.c-grn,.card.mini.c-yel{background:#fff!important}
+.card.mini.c-yel b.pr{color:#8E1245!important}.card.mini.c-yel svg{stroke:#D9578B}
+.c-yel .sub,#survey .sub{color:var(--mut)!important}
+.hero{background:#D9578B;box-shadow:0 8px 20px rgba(217,87,139,.3)}
+.tile{color:var(--ink)!important;border:1.5px solid #F6DDE7!important}
+.tile .sub,.tile span{color:var(--mut)!important}
+.tile-row .tile:first-child{background:#FCE4EE}.tile-row .tile:first-child b{color:#C2185B}
+.tile-row .tile:last-child{background:#FFEBDD;border-color:#F8D5BC!important}.tile-row .tile:last-child b{color:#B4530A}
+.rec{background:#FCE4EE;color:#8E1245;box-shadow:none;border:1.5px solid #F6D3E1}.rec .sub{color:var(--mut)!important}.rec .go{background:#D9578B;color:#fff}
+.pri{background:#D9578B}.out{color:#8E1245;border-color:#F3C9D9;background:#fff}
+.cal{background:#FCE4EE;color:#8E1245}
+.prev.n{background:#F8F0F3;color:var(--mut)}
+.baby{background:#FCE4EE;color:#8E1245}
+.goalbox{border-color:#F3C9D9}.goalbox b.big{color:#C2185B}
+.bmi td{background:#FFF7F9}.bmi tr.me td{background:#D9578B;color:#fff}
+.anc div{border-color:#F3DCE6}.anc b{color:#C2185B}
+.anc .past{background:#FCE4EE;border-color:#F3C9D9}.anc .past b{color:#B0607F}
+.anc .now{background:#D9578B;border-color:#D9578B;box-shadow:0 6px 14px rgba(217,87,139,.35)}
+nav button[aria-current=page]{color:#C2185B}
+details.k{--kc:#D9578B!important;--kc-l:#FCE4EE!important;border:1.5px solid #F6DDE7}
+details.k[open] summary{background:#FCE4EE;color:#8E1245}details.k[open] summary small{color:var(--mut)}details.k[open] summary:after{color:#D9578B}
+details.k[open] .ic{background:#D9578B!important}
+.appt{background:#FCE4EE;color:#8E1245;box-shadow:inset 0 0 0 2px #F3C9D9}
+/* ตัวเลขเด่น */
+.hero .t1{font-size:28px}
+.tile b{font-size:32px!important;line-height:1.15}
+.cal b{font-size:32px}
+.appt .d{font-size:28px;color:#C2185B}
+.goalbox b.big{font-size:34px}
+.anc b{font-size:28px}
+.hist .v{font-size:24px}.hist .v.g{color:#0E7A55}
+.num{font:700 1.25em 'Prompt';color:#C2185B}
+.prev b{font-size:1.08em}
+svg text{font-family:'Prompt',sans-serif}
+@media (prefers-reduced-motion:no-preference){.tab{animation:f .18s ease-out}@keyframes f{from{opacity:.4}}}
+
+/* ===== Visual refresh: สมุดคุณแม่ | soft vibrant maternal care ===== */
+:root{
+ --pink:#D94F86;--pinkD:#9E285D;--pinkL:#FCE8F0;--bg:#FFF8FB;
+ --ink:#342633;--mut:#756572;--line:#F0DCE7;
+ --grn:#16866A;--grnL:#E5F6EF;--pur:#7557B7;--purL:#F0EBFA;
+ --blu:#397DB8;--bluL:#EAF3FC;--org:#C16A25;--orgL:#FFF1E4;
+ --yel:#A87913;--yelL:#FFF7DE;
+}
+html{scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 8% 0%,#FCE6F0 0,transparent 34%),
+            radial-gradient(ellipse at 100% 28%,#EAF5F0 0,transparent 28%),#FFF9FC;
+ color:var(--ink);padding-left:14px;padding-right:14px;
+}
+.top{padding:20px 6px 16px}
+.top small{color:#A34D76;font-weight:600;letter-spacing:.3px}
+.top h1{font-size:25px;color:#632B4B;letter-spacing:-.4px}
+.icon-btn{background:#fff;border:1px solid #F0D9E5;box-shadow:0 5px 14px rgba(105,45,78,.08)}
+.card{
+ border:1px solid rgba(223,190,208,.55);border-radius:24px;
+ box-shadow:0 8px 22px rgba(104,53,82,.075);padding:19px;margin-bottom:17px;
+}
+.card[class*="c-"]{border-radius:24px!important;overflow:hidden}
+.card[class*="c-"]>h2{
+ margin:0 -19px 17px;padding:15px 19px;
+ border:0!important;font-size:19px;letter-spacing:-.2px;
+}
+.card[class*="c-"]>h2 .hb{width:38px;height:38px;border-radius:13px}
+.c-pink{background:linear-gradient(145deg,#FFF0F6,#fff 72%)!important}
+.c-grn{background:linear-gradient(145deg,#EAF8F1,#fff 72%)!important}
+.c-org{background:linear-gradient(145deg,#FFF2E7,#fff 72%)!important}
+.c-pur{background:linear-gradient(145deg,#F2EDFC,#fff 72%)!important}
+.c-blu{background:linear-gradient(145deg,#EDF5FD,#fff 72%)!important}
+.c-yel{background:linear-gradient(145deg,#FFF8E3,#fff 72%)!important}
+.c-pink>h2{background:linear-gradient(110deg,#D94F86,#B73570)!important;color:#fff!important}
+.c-grn>h2{background:linear-gradient(110deg,#35A985,#13785E)!important;color:#fff!important}
+.c-org>h2{background:linear-gradient(110deg,#E99A50,#BD6128)!important;color:#fff!important}
+.c-pur>h2{background:linear-gradient(110deg,#9275D2,#6548A7)!important;color:#fff!important}
+.c-blu>h2{background:linear-gradient(110deg,#65A4D8,#397DB8)!important;color:#fff!important}
+.c-yel>h2{background:linear-gradient(110deg,#D9B34D,#A87913)!important;color:#fff!important}
+.hero{
+ position:relative;overflow:hidden;isolation:isolate;
+ background:linear-gradient(135deg,#E979A5 0%,#C9427B 56%,#873B83 100%);
+ border-radius:27px;padding:22px 18px;gap:14px;min-height:148px;
+ box-shadow:0 12px 26px rgba(180,65,119,.22);
+}
+.hero:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;
+ right:-72px;top:-88px;background:rgba(255,255,255,.12);box-shadow:-70px 125px 0 -35px rgba(255,255,255,.08)}
+.hero .t1{font-size:25px;text-shadow:0 1px 2px rgba(80,20,50,.12)}
+.hero p{color:rgba(255,255,255,.96)}
+.tile-row{gap:11px;margin:14px 0}
+.tile{
+ border-radius:21px;min-height:112px;padding:16px;
+ box-shadow:0 7px 17px rgba(104,53,82,.09);transition:transform .15s ease,box-shadow .15s ease;
+}
+.tile:active{transform:scale(.98)}
+.tile-row .tile:first-child{background:linear-gradient(145deg,#F7B5D0,#E46C9D)!important;color:#692746!important}
+.tile-row .tile:first-child b{color:#76284D!important}
+.tile-row .tile:last-child{background:linear-gradient(145deg,#F7C58F,#E99555)!important;color:#713E1A!important}
+.tile-row .tile:last-child b{color:#713E1A!important}
+.tile .sub,.tile span{color:inherit!important;opacity:.88}
+.tile b{font-size:30px!important}
+.danger{border-radius:19px;padding:15px 16px;background:linear-gradient(120deg,#D9485D,#A92248);box-shadow:0 8px 18px rgba(169,34,72,.19)}
+.danger b{font-size:16px}
+.btn{border-radius:16px;min-height:52px;box-shadow:0 5px 12px rgba(120,50,85,.08);transition:transform .15s ease}
+.btn:active{transform:scale(.985)}
+.pri{background:linear-gradient(110deg,#DB5B91,#B83A76)!important}
+.out{background:#fff!important;border:1.5px solid #E8B9CF!important;color:#9E285D!important;box-shadow:none}
+input,select{border:1.5px solid #EBD8E2;border-radius:15px;background:rgba(255,255,255,.96)}
+input:focus,select:focus{border-color:#D94F86;outline:3px solid rgba(217,79,134,.13)}
+label{font-weight:600;color:#695663}
+.pill{padding:5px 12px}
+.appt{border-radius:18px;background:linear-gradient(135deg,#E6F7EE,#D6F0E4);box-shadow:none}
+.appt.soon{background:linear-gradient(135deg,#FCE8F0,#F8D7E6)}
+.appt .d{color:#A52F65}
+.anc{gap:7px}
+.anc div{border-radius:15px;box-shadow:0 2px 6px rgba(70,40,70,.04)}
+.anc .now{background:linear-gradient(145deg,#E979A5,#B73570);border-color:#C84C82}
+.anc .past{background:#F0EBFA;border-color:#DED4F2}
+details.k{border-radius:18px!important;box-shadow:0 5px 14px rgba(90,50,80,.055)!important}
+details.k summary{padding:15px 16px;font-size:17px}
+details.k .in{line-height:1.75}
+.rec{border-radius:20px;background:linear-gradient(120deg,#9074D0,#6548A7);box-shadow:0 8px 18px rgba(101,72,167,.16)}
+.goalbox{border-radius:18px;background:linear-gradient(135deg,#F7F1FF,#fff);border:1.5px solid #DDD1F2}
+.bmi td{border:0}
+.bmi tr.me td{background:#7557B7}
+.hist{padding:13px 4px}
+nav{
+ background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+ border-top:1px solid rgba(226,202,216,.8);
+ box-shadow:0 -6px 20px rgba(89,48,76,.07);
+ padding-top:8px;
+}
+nav button{font-size:12px;gap:4px}
+nav button[aria-current=page]{color:#C13F79}
+nav button[aria-current=page] svg{filter:drop-shadow(0 2px 3px rgba(193,63,121,.2))}
+.foot{background:rgba(255,255,255,.7);border-radius:14px;padding:10px 12px}
+@media(min-width:520px){
+ body{padding-left:18px;padding-right:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .card{animation:cardIn .28s ease both}
+ @keyframes cardIn{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
+
 </style>
 </head>
 <body>
-  <div class="top">
-    <div><small>รพ.สต.สาคอบน</small><h1>สมุดคุณแม่</h1></div>
-    <div style="width:42px;height:42px;border-radius:50%;background:#fff;border:1.5px solid #F9DCE6;display:grid;place-items:center">✎</div>
+
+<div class="top">
+  <div><small>รพ.สต.สาคอบน</small><h1>สมุดคุณแม่</h1></div>
+  <button class="icon-btn" id="setBtn" aria-label="แก้ไขข้อมูลเริ่มต้น" onclick="editSetup()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E5A64" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+</div>
+
+<!-- ================= ตั้งค่าครั้งแรก ================= -->
+<section id="setup" class="card hide">
+  <h2>ข้อมูลเริ่มต้น</h2>
+  <div class="sub">กรอกครั้งเดียว ข้อมูลเก็บในมือถือเครื่องนี้เท่านั้น</div>
+  <label for="lmp">วันแรกของประจำเดือนครั้งสุดท้าย (LMP)</label>
+  <input type="date" id="lmp">
+  <label for="edcIn">หรือ วันกำหนดคลอดที่ จนท./หมอบอก (ถ้ามี จะใช้วันนี้แทน)</label>
+  <input type="date" id="edcIn">
+  <div class="row">
+    <div><label for="pre">น้ำหนักก่อนท้อง (กก.)*</label><input type="number" id="pre" inputmode="decimal" step="0.1" placeholder="เช่น 52"></div>
+    <div><label for="ht">ส่วนสูง (ซม.)</label><input type="number" id="ht" inputmode="decimal" placeholder="เช่น 155"></div>
   </div>
+  <div class="sub" style="margin-top:6px">* ไม่ทราบน้ำหนักก่อนท้อง ใช้น้ำหนักที่ฝากครรภ์ครั้งแรก (อายุครรภ์ไม่เกิน 12 สัปดาห์)</div>
+  <label for="age">อายุ (ปี)</label>
+  <input type="number" id="age" inputmode="numeric" placeholder="เช่น 28">
+  <h2 style="margin-top:20px;color:var(--pinkD)">ภาวะเสี่ยงของฉัน</h2>
+  <div class="sub">ติ๊กได้หลายข้อ ไม่มีก็ข้ามได้</div>
+  <div id="riskBox"></div>
+  <label for="riskOther">อื่น ๆ (ระบุ)</label>
+  <input type="text" id="riskOther" maxlength="80" placeholder="เช่น หอบหืด">
+  <div id="setupErr" class="err" role="alert"></div>
+  <button class="btn pri" onclick="saveSetup()">บันทึก</button>
+</section>
+
+<main id="main" class="hide">
+
+<!-- ================= แท็บ 1 หน้าแรก ================= -->
+<section class="tab" id="t-home">
   <div class="hero">
-    <div style="width:76px;height:76px;border-radius:50%;border:7px solid rgba(255,255,255,.85);display:grid;place-items:center;flex:none;font:700 22px 'Prompt'">24w</div>
-    <div><b>24 สัปดาห์ 3 วัน</b><div>ไตรมาสที่ 2 · กำหนดคลอด 15 เม.ย. 2570</div></div>
+    <svg id="ring" width="104" height="104" viewBox="0 0 104 104" style="flex:none" role="img"></svg>
+    <div>
+      <div class="t1" id="ga"></div>
+      <p id="tri"></p>
+      <p style="margin-top:6px" id="edc"></p>
+      <p id="left"></p>
+    </div>
   </div>
-  <div class="card">
-    <div class="hd grn">นัดครั้งถัดไป</div>
-    <div class="body"><b>รพ.สต.สาคอบน · 09:00 น.</b><div style="color:#6B5360">อีก 2 วัน · นัดครั้งที่ 4 จาก 8</div></div>
+
+  <div class="card c-grn" id="homeAppt"></div>
+
+  <div class="card c-pur">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/></svg></span><span id="babyT"></span></h2>
+    <div style="margin-top:6px" id="babyTxt"></div>
+    <div class="baby" id="babyDo"></div>
   </div>
-  <div class="card">
-    <div class="hd pur">ลูกน้อยเดือนที่ 6</div>
-    <div class="body">ยาวราว 30 ซม. เริ่มได้ยินเสียงแม่<div style="margin-top:8px;background:#FFE4EE;color:#9C1245;padding:10px 12px;border-radius:12px;font-size:14px">เดือนนี้ควรทำ: ตรวจน้ำตาลถ้า จนท. นัด · กินยาบำรุงทุกวัน</div></div>
+
+  <div class="tile-row">
+    <button class="tile" onclick="go('weight')"><span class="sub">น้ำหนักล่าสุด</span><b id="qW">–</b><span id="qWs" class="sub"></span></button>
+    <button class="tile" onclick="go('health')"><span class="sub">ภาวะเสี่ยง</span><b id="qR">–</b><span id="qRs" class="sub"></span></button>
   </div>
-  <div class="tiles">
-    <div class="tile"><span style="font-size:13px;color:#6B5360">น้ำหนักล่าสุด</span><b>58.5 กก.</b><span style="font-size:13px;color:#0E7A55">อยู่ในเกณฑ์</span></div>
-    <div class="tile org"><span style="font-size:13px;color:#6B5360">ภาวะเสี่ยง</span><b>ไม่มี</b><span style="font-size:13px;color:#6B5360">จากข้อมูลที่กรอก</span></div>
+
+  <a class="danger" href="tel:1669">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B3123F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+    <span>เลือดออก น้ำเดิน ปวดท้องมาก ลูกดิ้นน้อย<br><b>ไปโรงพยาบาลทันที · กดโทร 1669</b></span>
+  </a>
+</section>
+
+<!-- ================= แท็บ 2 น้ำหนัก ================= -->
+<section class="tab hide" id="t-weight">
+  <div class="card c-pink">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg></span>บันทึกน้ำหนัก</h2>
+    <div class="row">
+      <div><label for="wDate">วันที่ชั่ง</label><input type="date" id="wDate"></div>
+      <div><label for="wVal">น้ำหนัก (กก.)</label><input type="number" id="wVal" inputmode="decimal" step="0.1" placeholder="เช่น 58.5"></div>
+    </div>
+    <div id="wPrev" class="prev n" aria-live="polite">ใส่วันที่และน้ำหนัก ระบบจะบอกผลให้ทันที</div>
+    <div id="wErr" class="err" role="alert"></div>
+    <button class="btn pri" onclick="addW()">+ บันทึกน้ำหนัก</button>
   </div>
-  <a class="danger" href="tel:1669">เลือดออก น้ำเดิน ปวดท้องมาก ลูกดิ้นน้อย<br><b>ไปโรงพยาบาลทันที · กดโทร 1669</b></a>
-  <div class="nav"><div class="w"><div class="active">หน้าแรก</div><div style="padding:8px 4px">น้ำหนัก</div><div style="padding:8px 4px">สุขภาพฉัน</div><div style="padding:8px 4px">ความรู้</div></div></div>
+  <div class="card c-pur">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>เป้าหมายน้ำหนักทั้งครรภ์</h2>
+    <div id="goal"></div>
+  </div>
+  <div class="card c-grn">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span>กราฟตามเกณฑ์กรมอนามัย</h2>
+    <div id="wSum"></div>
+    <div id="chart"></div>
+  </div>
+  <div class="card c-blu" id="histCard">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>ประวัติการชั่ง</h2>
+    <div id="wTable"></div>
+  </div>
+</section>
+
+<!-- ================= แท็บ 3 สุขภาพฉัน ================= -->
+<section class="tab hide" id="t-health">
+  <div class="card c-org">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span>ภาวะเสี่ยงของฉัน</h2>
+    <div id="riskSum"></div>
+    <button class="btn out" onclick="editSetup()">แก้ไขภาวะเสี่ยง</button>
+  </div>
+
+  <div class="card c-grn">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>นัดครั้งถัดไป</h2>
+    <div id="apptShow"></div>
+    <div id="apptForm">
+      <div class="row">
+        <div><label for="apDate">วันนัด</label><input type="date" id="apDate"></div>
+        <div><label for="apTime">เวลา</label><input type="time" id="apTime" value="09:00"></div>
+      </div>
+      <label for="apPlace">สถานที่</label>
+      <select id="apPlace"><option>รพ.สต.สาคอบน</option><option>รพ.มายอ</option><option>รพ.ปัตตานี</option><option value="other">อื่น ๆ</option></select>
+      <input type="text" id="apOther" class="hide" maxlength="60" placeholder="ระบุสถานที่" aria-label="ระบุสถานที่" style="margin-top:8px">
+      <div id="apErr" class="err" role="alert"></div>
+      <button class="btn pri" onclick="saveAppt()">บันทึกวันนัด</button>
+    </div>
+  </div>
+
+  <div class="card c-pink">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg></span>การฝากครรภ์ 8 ครั้ง</h2>
+    <div class="anc" id="ancGrid"></div>
+    <div class="sub" style="margin-top:8px">ชมพูเข้ม = ช่วงอายุครรภ์ตอนนี้ · ชมพูอ่อน = ผ่านมาแล้ว · ยึดวันนัดจริงตามที่ จนท. นัด</div>
+  </div>
+
+  <div class="card mini c-yel">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7A5200" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+    <div><b class="pr" style="font-size:19px;color:#6B4700">ถามเจ้าหน้าที่</b><div class="sub">พิมพ์ในแชต LINE รพ.สต. · จ.–ศ. 08.30–16.30 น.<br>อาการรุนแรง ไปโรงพยาบาลทันที ไม่ต้องรอตอบแชต</div></div>
+  </div>
+</section>
+
+<!-- ================= แท็บ 4 ความรู้ ================= -->
+<section class="tab hide" id="t-learn">
+  <button class="rec" id="recBtn"><div style="flex:1"><div class="sub" style="color:#4A2E8C" id="recSub"></div><b id="recT"></b></div><span class="go">อ่าน</span></button>
+
+  <div id="kList"></div>
+
+  <div class="card c-yel">
+    <h2><span class="hb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></span>ช่วยประเมินหน่อยค่ะ</h2>
+    <div class="sub" style="color:var(--yel)">ไม่ต้องใส่ชื่อ ใช้เวลาประมาณ 3 นาที</div>
+    <div id="survey"></div>
+  </div>
+</section>
+
+<p class="foot">🔒 ข้อมูลทั้งหมดเก็บในมือถือเครื่องนี้เท่านั้น ไม่ได้ส่งไปที่ใด ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง ข้อมูลจะหายไป · ผลการคำนวณเป็นข้อมูลเบื้องต้น ให้ยึดตามที่ จนท. ประเมิน</p>
+<button class="lnk" onclick="resetAll()">ลบข้อมูลทั้งหมดในเครื่องนี้</button>
+</main>
+
+<nav id="nav" class="hide" aria-label="เมนูสมุดคุณแม่"><div class="w">
+  <button data-t="home" onclick="go('home')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>หน้าแรก</button>
+  <button data-t="weight" onclick="go('weight')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>น้ำหนัก</button>
+  <button data-t="health" onclick="go('health')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg>สุขภาพฉัน</button>
+  <button data-t="learn" onclick="go('learn')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6c3-1.5 6-1.5 10 1v13c-4-2.5-7-2.5-10-1zM22 6c-3-1.5-6-1.5-10 1v13c4-2.5 7-2.5 10-1z"/></svg>ความรู้</button>
+</div></nav>
+
+<script>
+// ===== ตั้งค่าลิงก์ (ใส่เมื่อสร้างฟอร์มแล้ว เว้นว่างไว้ = ยังไม่แสดงปุ่ม) =====
+var LINKS={
+  perception:'',   // แบบประเมินการรับรู้ 10 ข้อ (ภาคผนวก ก.)
+  satisfaction:'', // แบบประเมินความพึงพอใจ 10 ข้อ (ภาคผนวก ข.)
+  school:''        // โรงเรียนพ่อแม่ (แบบทดสอบ/บทเรียน)
+};
+
+var KEY='sakhobon_mom_v1', mem=null;
+function load(){try{var s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return mem}
+function save(d){mem=d;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function pd(s){if(!s)return null;var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
+function days(a,b){return Math.round((b-a)/864e5)}
+function th(d){return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}
+function lmpOf(d){return d.edc?new Date(pd(d.edc).getTime()-280*864e5):pd(d.lmp)}
+function gaDays(d,at){return days(lmpOf(d),at)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+// ---------- แท็บ ----------
+var TABS=['home','weight','health','learn'];
+function go(t,sec){
+  if(TABS.indexOf(t)<0)t='home';
+  TABS.forEach(function(x){$('t-'+x).classList.toggle('hide',x!==t)});
+  [].forEach.call(document.querySelectorAll('nav button'),function(b){if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  try{history.replaceState(null,'','#'+t+(sec?'-'+sec:''))}catch(e){}
+  if(sec&&$('k-'+sec)){var el=$('k-'+sec);el.open=true;setTimeout(function(){el.scrollIntoView({block:'start'})},30)}
+  else window.scrollTo(0,0);
+}
+
+// ---------- ภาวะเสี่ยง ----------
+var RISKS=[
+ ['lbw','เคยคลอดลูกน้ำหนักน้อยกว่า 2,500 กรัม',''],
+ ['big','เคยคลอดลูกน้ำหนักมากกว่า 4,000 กรัม','ตรวจน้ำตาลในเลือดตามที่ จนท. นัด'],
+ ['cs','เคยผ่าตัดคลอด','วางแผนการคลอดกับแพทย์ และคลอดที่โรงพยาบาล'],
+ ['g4','ตั้งครรภ์นี้เป็นครรภ์ที่ 4 ขึ้นไป',''],
+ ['anemia','โลหิตจาง (ซีด)','กินยาเม็ดเสริมธาตุเหล็กทุกวัน กินเนื้อสัตว์ ไข่ ผักใบเขียว'],
+ ['thyroid','โรคไทรอยด์','กินยาตามแพทย์สั่ง ห้ามหยุดยาเอง'],
+ ['htn','ความดันโลหิตสูง','ถ้าปวดหัวมาก ตาพร่ามัว จุกใต้ลิ้นปี่ หรือบวมทันที ไปโรงพยาบาลทันที'],
+ ['dm','เบาหวาน','ลดหวาน ลดแป้ง ตรวจน้ำตาลตามนัด กินยาตามแพทย์สั่ง']];
+function riskList(d){
+  var out=[],bmi=d.pre/Math.pow(d.ht/100,2);
+  if(d.age>=35)out.push(['อายุ 35 ปีขึ้นไป','']);
+  if(bmi>27)out.push(['BMI ก่อนท้องมากกว่า 27 ('+bmi.toFixed(1)+')','ควบคุมน้ำหนักให้ขึ้นตามเกณฑ์ ตรวจน้ำตาลตามนัด']);
+  (d.risks||[]).forEach(function(k){RISKS.forEach(function(r){if(r[0]===k)out.push([r[1],r[2]])})});
+  if(d.other)out.push(['อื่น ๆ: '+d.other,'']);
+  return out;
+}
+function buildRiskBox(sel){$('riskBox').innerHTML=RISKS.map(function(r){return '<label class="chk"><input type="checkbox" value="'+r[0]+'"'+(sel.indexOf(r[0])>=0?' checked':'')+'>'+r[1]+'</label>'}).join('')}
+
+function saveSetup(){
+  var lmp=$('lmp').value,edc=$('edcIn').value,pre=parseFloat($('pre').value),ht=parseFloat($('ht').value),t=today(),err='';
+  if(!lmp&&!edc)err='กรุณาใส่ LMP หรือ วันกำหนดคลอด';
+  else if(lmp&&!edc&&(pd(lmp)>t||days(pd(lmp),t)>44*7))err='วัน LMP ไม่ถูกต้อง (ต้องไม่เกินวันนี้ และไม่เกิน 44 สัปดาห์)';
+  else if(edc&&(days(t,pd(edc))>280||days(pd(edc),t)>28))err='วันกำหนดคลอดไม่ถูกต้อง';
+  else if(!(pre>=30&&pre<=200))err='กรุณาใส่น้ำหนักก่อนท้อง (30–200 กก.)';
+  else if(!(ht>=120&&ht<=200))err='กรุณาใส่ส่วนสูง (120–200 ซม.)';
+  var age=$('age').value===''?null:parseInt($('age').value,10);
+  if(!err&&age!==null&&!(age>=12&&age<=60))err='อายุไม่ถูกต้อง (12–60 ปี)';
+  $('setupErr').textContent=err;if(err)return;
+  var d=load()||{w:[]};d.lmp=lmp;d.edc=edc;d.pre=pre;d.ht=ht;d.age=age;
+  d.risks=[].slice.call(document.querySelectorAll('#riskBox input:checked')).map(function(x){return x.value});
+  d.other=$('riskOther').value.trim().slice(0,80);save(d);render();go('home');
+}
+function editSetup(){var d=load()||{};$('lmp').value=d.lmp||'';$('edcIn').value=d.edc||'';$('pre').value=d.pre||'';$('ht').value=d.ht||'';$('age').value=d.age||'';$('riskOther').value=d.other||'';buildRiskBox(d.risks||[]);
+  $('setup').classList.remove('hide');$('main').classList.add('hide');$('nav').classList.add('hide');window.scrollTo(0,0)}
+function resetAll(){if(confirm('ลบข้อมูลทั้งหมดในเครื่องนี้?')){mem=null;try{localStorage.removeItem(KEY)}catch(e){}location.replace(location.pathname)}}
+
+// ---------- น้ำหนัก: กราฟกรมอนามัย พ.ศ. 2568 (แถบเขียว 7–40 สัปดาห์) ----------
+var CURVE={"thin":{"lo":[-1.4,-1.2,-1.0,-0.8,-0.5,-0.3,-0.0,0.3,0.6,0.9,1.2,1.6,1.9,2.4,2.8,3.3,3.8,4.3,4.8,5.4,5.9,6.5,7.0,7.6,8.1,8.7,9.2,9.7,10.2,10.7,11.2,11.7,12.1,12.4],"hi":[-0.2,-0.0,0.2,0.5,0.9,1.2,1.5,1.9,2.3,2.7,3.1,3.6,4.1,4.6,5.2,5.7,6.3,7.0,7.6,8.3,9.0,9.7,10.4,11.1,11.8,12.6,13.3,14.1,14.8,15.5,16.2,16.9,17.5,18.1]},"normal":{"lo":[-1.1,-0.9,-0.7,-0.5,-0.2,-0.0,0.2,0.5,0.8,1.1,1.4,1.7,2.1,2.5,2.8,3.2,3.6,4.0,4.5,4.9,5.3,5.8,6.3,6.7,7.1,7.5,7.9,8.3,8.7,9.1,9.5,9.8,10.1,10.3],"hi":[0.1,0.3,0.5,0.8,1.1,1.4,1.7,2.0,2.4,2.8,3.2,3.6,4.0,4.5,5.0,5.5,6.1,6.6,7.2,7.8,8.4,9.0,9.6,10.2,10.8,11.5,12.1,12.8,13.4,14.1,14.7,15.4,16.0,16.5]},"over":{"lo":[-1.1,-0.9,-0.7,-0.5,-0.2,0.0,0.3,0.5,0.8,1.0,1.3,1.6,1.9,2.2,2.6,2.9,3.2,3.6,4.0,4.3,4.7,5.1,5.4,5.8,6.1,6.5,6.8,7.2,7.5,7.8,8.1,8.4,8.6,8.9],"hi":[0.2,0.4,0.7,0.9,1.2,1.5,1.9,2.2,2.5,2.9,3.3,3.7,4.1,4.5,4.9,5.4,5.8,6.3,6.8,7.2,7.7,8.2,8.8,9.3,9.9,10.4,11.0,11.6,12.1,12.7,13.2,13.7,14.1,14.5]},"obese":{"lo":[-1.1,-0.9,-0.8,-0.6,-0.4,-0.2,-0.1,0.1,0.4,0.6,0.8,1.0,1.3,1.6,1.8,2.1,2.5,2.8,3.1,3.4,3.7,4.0,4.3,4.6,4.9,5.1,5.4,5.7,5.9,6.1,6.4,6.6,6.7,6.9],"hi":[0.2,0.3,0.6,0.8,1.0,1.3,1.6,1.8,2.2,2.5,2.8,3.2,3.5,3.9,4.3,4.7,5.1,5.5,6.0,6.4,6.9,7.4,7.9,8.4,8.8,9.3,9.8,10.4,10.9,11.4,11.8,12.3,12.7,13.0]}};
+function range(bmi){
+  if(bmi<18.5)return{k:'thin',name:'ผอม',cut:'BMI < 18.5'};
+  if(bmi<23)return{k:'normal',name:'น้ำหนักปกติ',cut:'BMI 18.5–22.9'};
+  if(bmi<25)return{k:'over',name:'น้ำหนักเกิน',cut:'BMI 23.0–24.9'};
+  return{k:'obese',name:'อ้วน',cut:'BMI 25.0–39.9'};
+}
+function expAt(r,w){var t=CURVE[r.k];w=Math.max(7,Math.min(40,w));var i=Math.floor(w)-7,f=w-Math.floor(w),j=Math.min(i+1,33);
+  return[t.lo[i]+(t.lo[j]-t.lo[i])*f,t.hi[i]+(t.hi[j]-t.hi[i])*f];}
+function gaWeek(days){var wk=Math.floor(days/7);return days%7>=4?wk+1:wk}
+
+// ---------- นัดฝากครรภ์ 8 ครั้ง (ตารางนัดของหน่วยงาน) ----------
+var ANC=[[12,'≤12 สัปดาห์'],[20,'20 สัปดาห์'],[26,'26 สัปดาห์'],[32,'32 สัปดาห์'],[34,'34 สัปดาห์'],[36,'36 สัปดาห์'],[38,'38 สัปดาห์'],[40,'40 สัปดาห์']];
+function ancOf(days){var w=Math.floor(days/7);for(var i=0;i<ANC.length;i++)if(w<=ANC[i][0])return[i+1,ANC[i][1]];return[8,ANC[7][1]]}
+
+function wStat(d,dt,v){
+  var bmi=d.pre/Math.pow(d.ht/100,2),gd=gaDays(d,pd(dt)),gw=gaWeek(gd),gain=v-d.pre,o={gd:gd,gw:gw,gain:gain,anc:ancOf(gd)};
+  if(bmi>40||gw<7){o.c='n';o.t=bmi>40?'ประเมินโดย จนท.':'ยังไม่ถึง 7 สัปดาห์';return o}
+  var e=expAt(range(bmi),gw);o.e=e;
+  if(gain<e[0]){o.c='r';o.t='เพิ่มน้อย'}else if(gain>e[1]){o.c='r';o.t='เพิ่มมาก'}else{o.c='g';o.t='อยู่ในเกณฑ์'}
+  return o;
+}
+function prevW(){
+  var d=load(),dt=$('wDate').value,v=parseFloat($('wVal').value),el=$('wPrev');
+  if(!d||!dt||pd(dt)>today()||pd(dt)<lmpOf(d)){el.className='prev n';el.textContent='ใส่วันที่และน้ำหนัก ระบบจะบอกผลให้ทันที';return}
+  var gd=gaDays(d,pd(dt)),a=ancOf(gd),h='อายุครรภ์ <b>'+Math.floor(gd/7)+' สัปดาห์ '+gd%7+' วัน</b> · ช่วงนัดครั้งที่ '+a[0]+' ('+a[1]+')';
+  if(!(v>=30&&v<=200)){el.className='prev n';el.innerHTML=h;return}
+  var o=wStat(d,dt,v);
+  h='<b>'+(o.c==='g'?'✓ ':o.c==='r'?'! ':'')+'น้ำหนัก'+o.t+'</b> · เพิ่มขึ้น '+(o.gain>=0?'+':'')+o.gain.toFixed(1)+' กก.<br>'+h;
+  if(o.e)h+='<br><span style="font-size:13px">ช่วงที่ดี ณ '+o.gw+' สัปดาห์: เพิ่ม '+o.e[0].toFixed(1)+' ถึง '+o.e[1].toFixed(1)+' กก.</span>';
+  el.className='prev '+o.c;el.innerHTML=h;
+}
+function addW(){
+  var d=load(),dt=$('wDate').value,v=parseFloat($('wVal').value),err='';
+  if(!dt||pd(dt)>today())err='วันที่ชั่งต้องไม่เกินวันนี้';
+  else if(pd(dt)<lmpOf(d))err='วันที่ชั่งต้องอยู่หลัง LMP';
+  else if(!(v>=30&&v<=200))err='กรุณาใส่น้ำหนัก 30–200 กก.';
+  $('wErr').textContent=err;if(err)return;
+  d.w=d.w.filter(function(x){return x.d!==dt});d.w.push({d:dt,v:v});
+  d.w.sort(function(a,b){return a.d<b.d?-1:1});save(d);$('wVal').value='';render();prevW();
+}
+function delW(i){var d=load();if(confirm('ลบรายการนี้?')){d.w.splice(i,1);save(d);render()}}
+
+function chart(d,r){
+  var W=480,H=260,L=34,B=26,T=10,R=22,w0=7,w1=40,t=CURVE[r.k];
+  var gains=d.w.map(function(x){return x.v-d.pre});
+  var maxG=Math.max(Math.ceil(t.hi[33]+4),Math.ceil(Math.max.apply(null,gains.concat([0]))+2)),minG=Math.min(-3,Math.floor(Math.min.apply(null,gains.concat([0]))-1));
+  function X(w){return L+(W-L-R)*(w-w0)/(w1-w0)}function Y(g){return T+(H-T-B)*(maxG-g)/(maxG-minG)}
+  var hiP=[],loP=[];for(var w=w0;w<=w1;w++){var e=expAt(r,w);hiP.push(X(w).toFixed(1)+','+Y(e[1]).toFixed(1));loP.push(X(w).toFixed(1)+','+Y(e[0]).toFixed(1))}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="margin:10px 0" role="img" aria-label="กราฟน้ำหนักที่เพิ่มขึ้นเทียบเกณฑ์">';
+  s+='<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'" fill="#FBD3DE"/>';
+  s+='<path d="M'+X(w0)+','+Y(minG)+'L'+loP.join('L')+'L'+X(w1)+','+Y(minG)+'Z" fill="#FCE8B2"/>';
+  s+='<path d="M'+hiP.join('L')+'L'+loP.slice().reverse().join('L')+'Z" fill="#A8E2C4"/>';
+  for(var g=Math.ceil(minG/5)*5;g<=maxG;g+=5)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="rgba(255,255,255,.7)"/><text x="'+(L-6)+'" y="'+(Y(g)+4)+'" font-size="12" text-anchor="end" fill="#6E5A64">'+g+'</text>';
+  [7,12,20,26,32,36,40].forEach(function(w){s+='<line x1="'+X(w)+'" x2="'+X(w)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="rgba(255,255,255,.6)"/><text x="'+X(w)+'" y="'+(H-8)+'" font-size="12" text-anchor="middle" fill="#6E5A64">'+w+'</text>'});
+  var pts=d.w.map(function(x){var gw=gaWeek(gaDays(d,pd(x.d)));return gw<w0?null:[X(Math.min(gw,w1)).toFixed(1),Y(x.v-d.pre).toFixed(1)]}).filter(Boolean);
+  if(pts.length>1)s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#C2185B" stroke-width="2.5"/>';
+  pts.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#C2185B" stroke="#fff" stroke-width="2"/>'});
+  s+='<text x="'+(W-R-6)+'" y="'+(T+16)+'" font-size="12" text-anchor="end" fill="#8E0E32">เพิ่มมาก</text>';
+  s+='<text x="'+(W-R-6)+'" y="'+(H-B-8)+'" font-size="12" text-anchor="end" fill="#6B4700">เพิ่มน้อย</text></svg>';
+  s+='<div class="sub" style="text-align:center">แกนล่าง = อายุครรภ์ (สัปดาห์) · แกนตั้ง = น้ำหนักที่เพิ่ม (กก.) · <b style="color:#0B5E42">แถบเขียว = ช่วงที่ดี</b></div>';
+  return s;
+}
+
+// ---------- นัด + ปฏิทิน ----------
+function saveAppt(){
+  var d=load(),dt=$('apDate').value,tm=$('apTime').value||'09:00',pl=$('apPlace').value,err='';
+  if(pl==='other')pl=$('apOther').value.trim().slice(0,60);
+  if(!dt||pd(dt)<today())err='กรุณาเลือกวันนัด (ตั้งแต่วันนี้ขึ้นไป)';else if(!pl)err='กรุณาระบุสถานที่';
+  $('apErr').textContent=err;if(err)return;
+  d.appt={d:dt,t:tm,p:pl};save(d);render();
+}
+function editAppt(){var a=load().appt||{};$('apDate').value=a.d||'';$('apTime').value=a.t||'09:00';
+  var known=['รพ.สต.สาคอบน','รพ.มายอ','รพ.ปัตตานี'];$('apPlace').value=!a.p||known.indexOf(a.p)>=0?(a.p||known[0]):'other';
+  $('apOther').value=known.indexOf(a.p)<0?(a.p||''):'';$('apOther').classList.toggle('hide',$('apPlace').value!=='other');
+  $('apptForm').classList.remove('hide');$('apptShow').innerHTML='';}
+function icsText(a){
+  var y=+a.d.slice(0,4),m=+a.d.slice(5,7),dd=+a.d.slice(8,10),h=+a.t.slice(0,2),mi=+a.t.slice(3,5);
+  var z=function(ms){return new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'};
+  var st=Date.UTC(y,m-1,dd,h-7,mi),clean=function(x){return String(x).replace(/[\\;,]/g,' ').replace(/[\r\n]+/g,' ')};
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//rpst-sakhobon//mom//TH','BEGIN:VEVENT',
+    'UID:'+z(st)+'-mom@sakhobon','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(st),'DTEND:'+z(st+3600e3),
+    'SUMMARY:นัดฝากครรภ์ '+clean(a.p),'LOCATION:'+clean(a.p),'DESCRIPTION:นำสมุดสีชมพูและบัตรประชาชนไปด้วย',
+    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:พรุ่งนี้มีนัดฝากครรภ์','END:VALARM',
+    'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:อีก 2 ชั่วโมงมีนัดฝากครรภ์','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function gcalUrl(a){
+  var p=a.d.replace(/-/g,''),t=a.t.replace(':','')+'00',hh=Math.min(+a.t.slice(0,2)+1,23);
+  var end=p+'T'+String(hh).padStart(2,'0')+a.t.slice(3,5)+'00';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('นัดฝากครรภ์ '+a.p)+
+    '&dates='+p+'T'+t+'/'+end+'&ctz=Asia/Bangkok&location='+encodeURIComponent(a.p)+'&details='+encodeURIComponent('นำสมุดสีชมพูและบัตรประชาชนไปด้วย');
+}
+function apptActive(d){return d.appt&&pd(d.appt.d)>=today()?d.appt:null}
+function renderAppt(d){
+  var a=apptActive(d);
+  if(!a){
+    $('apptShow').innerHTML='<div class="sub" style="margin-bottom:4px">'+(d.appt?'นัดครั้งก่อน ('+th(pd(d.appt.d))+') ผ่านไปแล้ว ใส่วันนัดครั้งใหม่ได้เลยค่ะ':'ใส่วันนัดที่ จนท. นัดไว้ มือถือจะช่วยเตือนก่อนวันนัด')+'</div>';
+    $('apptForm').classList.remove('hide');
+    $('homeAppt').innerHTML='<div class="mini"><div class="cal"><b>+</b><span>นัด</span></div><div style="flex:1"><b class="pr">ยังไม่มีวันนัด</b><div class="sub">ใส่วันนัด ให้มือถือช่วยเตือน</div></div></div><button class="btn out" onclick="go(\'health\')">ใส่วันนัด</button>';
+    return;}
+  $('apptForm').classList.add('hide');
+  var left=days(today(),pd(a.d)),wd=pd(a.d).toLocaleDateString('th-TH',{weekday:'short'});
+  var when=left===0?'วันนี้':left===1?'พรุ่งนี้':'อีก '+left+' วัน',n=ancOf(gaDays(d,pd(a.d)));
+  var ics='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsText(a));
+  $('apptShow').innerHTML='<div class="appt'+(left<=1?' soon':'')+'"><div style="font-size:14px">'+when+' · นัดครั้งที่ '+n[0]+' จาก 8</div><div class="d">'+wd+' '+th(pd(a.d))+'</div><div>เวลา '+esc(a.t)+' น. · '+esc(a.p)+'</div></div>'+
+    '<div class="grid2"><a class="btn pri" href="'+ics+'" download="nat-fakkhan.ics">ลงปฏิทินมือถือ</a><button class="btn out" onclick="editAppt()">แก้วันนัด</button></div>'+
+    '<a class="btn out" href="'+gcalUrl(a)+'" target="_blank" rel="noopener" style="font-size:15px">หรือเพิ่มใน Google Calendar</a>'+
+    '<div class="sub" style="margin-top:10px">เตือนก่อน 1 วัน และก่อน 2 ชั่วโมง · ถ้ากดแล้วไม่ขึ้น ให้กด ⋯ มุมขวาบนของไลน์ → เปิดในเบราว์เซอร์</div>';
+  var mon=pd(a.d).toLocaleDateString('th-TH',{month:'short'});
+  $('homeAppt').innerHTML='<button class="mini" onclick="go(\'health\')" style="background:none;border:0;padding:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><div class="cal"><span>'+mon+'</span><b>'+pd(a.d).getDate()+'</b></div><div style="flex:1"><div class="sub">นัดครั้งถัดไป · ครั้งที่ '+n[0]+' จาก 8</div><b class="pr" style="font-size:17px">'+esc(a.p)+' '+esc(a.t)+' น.</b><div style="font-size:14px;color:'+(left<=1?'var(--pink)':'var(--grn)')+'">'+when+'</div></div></button>';
+}
+
+// ---------- ลูกน้อยรายเดือน ----------
+var BABY=[
+ ['ตัวอ่อนเล็กมาก เริ่มสร้างสมอง ไขสันหลัง และหัวใจ','กินยาเม็ดเสริมไอโอดีน เหล็ก โฟลิก ทุกวัน · มาฝากครรภ์ให้เร็วที่สุด'],
+ ['ยาวราว 1–2 ซม. หัวใจเริ่มเต้น เริ่มมีแขนขาเล็ก ๆ','ฝากครรภ์ครั้งแรกก่อน 12 สัปดาห์ · งดบุหรี่ แอลกอฮอล์ และควันบุหรี่'],
+ ['ยาวราว 6 ซม. มีนิ้วมือนิ้วเท้าครบ อวัยวะสำคัญสร้างเกือบครบ','ตรวจเลือดตามนัด · กินอาหารครบ 5 หมู่ แม้ยังแพ้ท้อง'],
+ ['ยาวราว 12–16 ซม. เริ่มขยับตัว กลืน และดูดนิ้ว','ตรวจฟันตามนัด · อาการแพ้ท้องมักดีขึ้น'],
+ ['ยาวราว 25 ซม. คุณแม่หลายคนเริ่มรู้สึกลูกดิ้น','สังเกตการดิ้นของลูก · เดินออกกำลังเบา ๆ ได้'],
+ ['ยาวราว 30 ซม. เริ่มได้ยินเสียงแม่ ลองคุยและร้องเพลงให้ฟัง','ตรวจน้ำตาลถ้า จนท. นัด · กินยาบำรุงทุกวัน'],
+ ['ยาวราว 35–38 ซม. หนักราว 1 กิโลกรัม ลืมตาได้','เริ่มนับลูกดิ้นทุกวัน · ฉีดวัคซีนตามที่ จนท. นัด'],
+ ['ยาวราว 42–45 ซม. หนักราว 2 กิโลกรัม ตัวอ้วนขึ้น','เตรียมกระเป๋าคลอดและเอกสาร · วางแผนการคลอดกับ จนท.'],
+ ['ยาวราว 48–50 ซม. หนักราว 3 กิโลกรัม พร้อมออกมาพบแม่','รู้สัญญาณเจ็บครรภ์จริง · วางแผนใครพาไปโรงพยาบาล']];
+
+// ---------- ความรู้ ----------
+var KNOW=[
+ {id:'food',t:'อาหารคนท้อง',s:'กินอย่างไรให้ลูกโต',c:'#0E7A55',i:'<path d="M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 1-3 2-4M12 8c0-2 1-3 2-4"/>',
+  b:'<ul><li>กินให้ครบ 5 หมู่ทุกมื้อ ไม่ต้องกินเพิ่มเป็น 2 เท่า</li><li>เพิ่มโปรตีน: ไข่ ปลา เนื้อสัตว์ ถั่ว เต้าหู้ ทุกวัน</li><li>ดื่มนมวันละ 2–3 แก้ว หรือกินปลาเล็กปลาน้อย</li><li>ผักใบเขียว ผลไม้ ช่วยเรื่องท้องผูก</li><li>ดื่มน้ำสะอาดวันละ 8–10 แก้ว</li><li>เลี่ยง: อาหารดิบหรือไม่สุก ขนมหวาน ของมัน น้ำอัดลม ชากาแฟมาก</li><li>งดบุหรี่ แอลกอฮอล์ และอยู่ห่างควันบุหรี่</li></ul>'},
+ {id:'pill',t:'ยาบำรุง',s:'ไอโอดีน เหล็ก โฟลิก',c:'#C2185B',i:'<rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M12 9v7"/>',
+  b:'<ul><li>กินยาเม็ดเสริมไอโอดีน ธาตุเหล็ก และกรดโฟลิก วันละ 1 เม็ด ทุกวันตลอดการตั้งครรภ์ และต่อเนื่องช่วงให้นมลูก</li><li>กินหลังอาหาร ไม่กินพร้อมนม ชา กาแฟ</li><li>อุจจาระสีดำเป็นเรื่องปกติจากยาเหล็ก</li><li>ถ้าได้แคลเซียม ให้กินห่างจากยาเหล็กอย่างน้อย 2 ชั่วโมง</li><li>ไม่ซื้อยาหรือสมุนไพรกินเอง ถาม จนท. ก่อนทุกครั้ง</li></ul>'},
+ {id:'danger',t:'อาการอันตราย',s:'ต้องไป รพ. ทันที',c:'#B3123F',i:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  b:'<ul><li>เลือดออกทางช่องคลอด</li><li>น้ำเดิน (น้ำใส ๆ ไหลออกทางช่องคลอด)</li><li>ลูกดิ้นน้อยลงหรือไม่ดิ้น</li><li>ปวดหัวมาก ตาพร่ามัว จุกแน่นใต้ลิ้นปี่</li><li>บวมที่หน้า มือ เท้า มากขึ้นทันที</li><li>ท้องแข็งหรือปวดท้องเป็นพัก ๆ ก่อนครบกำหนด</li><li>ไข้สูง หนาวสั่น หรือชัก</li></ul><a class="btn pri" href="tel:1669">กดโทร 1669 (ฟรี 24 ชม.)</a>'},
+ {id:'vaccine',t:'วัคซีน',s:'ไอกรน ไข้หวัดใหญ่ dT',c:'#1F5FA0',i:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  b:'<ul><li><b>ไอกรน</b> ฉีดทุกครั้งที่ตั้งครรภ์ ภูมิคุ้มกันส่งต่อไปถึงลูก ช่วยป้องกันลูกแรกเกิดจากไอกรน</li><li><b>ไข้หวัดใหญ่</b> ลดการป่วยหนักของแม่ และช่วยป้องกันลูกช่วงแรกเกิด</li><li><b>บาดทะยัก (dT)</b> ฉีดตามประวัติการฉีดเดิม</li><li>วัคซีนเหล่านี้ปลอดภัยในคนท้อง ฉีดตามอายุครรภ์ที่ จนท. นัด</li></ul>'},
+ {id:'baby',t:'ลูกน้อยแต่ละเดือน',s:'เดือนที่ 1–9',c:'#5B3AA8',i:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',b:''},
+ {id:'kick',t:'นับลูกดิ้น',s:'เริ่ม 32 สัปดาห์',c:'#8A3D06',i:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  b:'<ul><li>เริ่มนับตั้งแต่อายุครรภ์ 32 สัปดาห์ ทุกวัน</li><li>หลังกินข้าวแต่ละมื้อ นอนตะแคงซ้าย นับการดิ้นใน 1 ชั่วโมง</li><li>ปกติควรดิ้นอย่างน้อย 3 ครั้งใน 1 ชั่วโมง</li><li>ถ้าดิ้นน้อยกว่า 3 ครั้ง ให้นับต่ออีก 1 ชั่วโมง</li><li>ถ้ายังน้อยหรือไม่ดิ้น <b>ไปโรงพยาบาลทันที</b></li></ul>'},
+ {id:'birth',t:'เตรียมคลอด',s:'กระเป๋า เอกสาร สัญญาณ',c:'#A0490A',i:'<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5h6v2M9 12h6"/>',
+  b:'<ul><li><b>เอกสาร:</b> บัตรประชาชน สมุดฝากครรภ์สีชมพู บัตรประกันสุขภาพ</li><li><b>ของแม่:</b> ผ้าอนามัยสำหรับหลังคลอด ชุดเปลี่ยน ผ้าถุง ของใช้ส่วนตัว</li><li><b>ของลูก:</b> เสื้อ ผ้าอ้อม ผ้าห่อตัว หมวก ถุงมือถุงเท้า</li><li>วางแผนว่าใครพาไป และไปด้วยรถอะไร ทั้งกลางวันและกลางคืน</li><li><b>เจ็บครรภ์จริง:</b> ท้องแข็งปวดสม่ำเสมอ ถี่ขึ้นทุก 5–10 นาที มีมูกปนเลือด หรือน้ำเดิน ให้ไปโรงพยาบาล</li></ul>'},
+ {id:'milk',t:'นมแม่',s:'หลังคลอด',c:'#C2185B',i:'<circle cx="12" cy="9" r="5"/><path d="M8 20c1-3 7-3 8 0"/>',
+  b:'<ul><li>ให้ลูกดูดนมแม่เร็วที่สุดหลังคลอด ภายใน 1 ชั่วโมง</li><li>ให้นมแม่อย่างเดียว 6 เดือน ไม่ต้องให้น้ำ</li><li>ยิ่งดูดบ่อย น้ำนมยิ่งมาก วันละ 8–12 ครั้ง</li><li>ให้ลูกอมลึกถึงลานนม จะไม่เจ็บหัวนม</li><li>มีปัญหาเรื่องนม ปรึกษา จนท. ได้ทุกเมื่อ</li></ul>'},
+ {id:'school',t:'โรงเรียนพ่อแม่',s:'6 บทเรียน + แบบทดสอบ',c:'#5B3AA8',i:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  b:'<ul><li>ชวนสามีหรือคนในครอบครัวมาเรียนด้วยได้</li><li>มีแบบทดสอบก่อนและหลังเรียน</li></ul>'}];
+
+function babyMonth(g){return Math.max(1,Math.min(9,Math.floor(g/30)+1))}
+function recFor(g){var w=Math.floor(g/7);return w<12?'pill':w<20?'food':w<28?'vaccine':w<34?'kick':'birth'}
+
+function buildLearn(g){
+  var bm=babyMonth(g);
+  KNOW.forEach(function(k){if(k.id==='baby')k.b='<ul>'+BABY.map(function(b,i){return '<li'+(i+1===bm?' style="font-weight:600;color:#5B3AA8"':'')+'><b>เดือนที่ '+(i+1)+'</b> '+b[0]+'</li>'}).join('')+'</ul>'});
+  $('kList').innerHTML=KNOW.map(function(k){var extra=k.id==='school'&&LINKS.school?'<a class="btn pri" href="'+LINKS.school+'" target="_blank" rel="noopener">เข้าเรียน / ทำแบบทดสอบ</a>':'';
+    return '<details class="k" id="k-'+k.id+'" style="--kc:'+k.c+';--kc-l:'+k.c+'1A"><summary><span class="sm"><span class="ic" style="background:'+k.c+'14"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+k.c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+k.i+'</svg></span><span>'+k.t+'<small>'+k.s+'</small></span></span></summary><div class="in">'+k.b+extra+'</div></details>'}).join('');
+  var r=recFor(g),rk=KNOW.filter(function(k){return k.id===r})[0];
+  $('recSub').textContent='แนะนำสำหรับ '+Math.floor(g/7)+' สัปดาห์';$('recT').textContent=rk.t;
+  $('recBtn').onclick=function(){go('learn',r)};
+  var sv='';
+  if(LINKS.perception)sv+='<a class="btn pri" href="'+LINKS.perception+'" target="_blank" rel="noopener">แบบประเมินการรับรู้ (10 ข้อ)</a>';
+  if(LINKS.satisfaction)sv+='<a class="btn out" href="'+LINKS.satisfaction+'" target="_blank" rel="noopener">แบบประเมินความพึงพอใจ (10 ข้อ)</a>';
+  $('survey').innerHTML=sv||'<div class="sub" style="margin-top:8px;color:#6B4700">แบบประเมินจะเปิดให้ทำเร็ว ๆ นี้</div>';
+}
+
+
+function goalHtml(d,r,bmi){
+  var G=[['thin','ผอม','BMI น้อยกว่า 18.5'],['normal','น้ำหนักปกติ','BMI 18.5–22.9'],['over','น้ำหนักเกิน','BMI 23.0–24.9'],['obese','อ้วน','BMI 25.0–39.9']];
+  var rnd=function(x){return (Math.round(x*2)/2).toFixed(1).replace('.0','')};
+  var e=expAt(r,40),h='';
+  if(bmi>40)h+='<div class="goalbox"><b>BMI มากกว่า 40</b><div class="sub">ให้แพทย์หรือ จนท. กำหนดเป้าหมายน้ำหนักเป็นรายบุคคล</div></div>';
+  else{h+='<div class="goalbox"><div class="sub">คุณแม่กลุ่ม <b>'+r.name+'</b> (BMI '+bmi.toFixed(1)+') ควรเพิ่มรวม</div><b class="big">'+rnd(e[0])+'–'+rnd(e[1])+' กก.</b>'+
+    '<div style="font-size:15px">น้ำหนักตอนครบกำหนดคลอดประมาณ <b>'+rnd(d.pre+e[0])+'–'+rnd(d.pre+e[1])+' กก.</b></div>';
+    if(d.w.length){var g=d.w[d.w.length-1].v-d.pre;h+='<div class="sub" style="margin-top:6px">ตอนนี้เพิ่มแล้ว '+(g>=0?'+':'')+g.toFixed(1)+' กก.'+(g<e[1]?' · เพิ่มได้อีกไม่เกิน '+rnd(e[1]-g)+' กก.':'')+'</div>'}
+    h+='</div>';}
+  h+='<table class="bmi">'+G.map(function(x){var v=expAt({k:x[0]},40);return '<tr'+(bmi<=40&&x[0]===r.k?' class="me"':'')+'><td><b>'+x[1]+'</b><br><span style="font-size:13px;opacity:.85">'+x[2]+'</span></td><td>'+rnd(v[0])+'–'+rnd(v[1])+' กก.</td></tr>'}).join('')+'</table>';
+  h+='<div class="sub" style="margin-top:6px">ค่าประมาณจากแถบ "น้ำหนักเพิ่มดี" ที่อายุครรภ์ 40 สัปดาห์ ในกราฟกรมอนามัย · BMI ใช้น้ำหนักก่อนตั้งครรภ์</div>';
+  return h;
+}
+// ---------- วาดทั้งหมด ----------
+function render(){
+  var d=load();if(!d||(!d.lmp&&!d.edc)){$('setup').classList.remove('hide');$('main').classList.add('hide');$('nav').classList.add('hide');$('setBtn').classList.add('hide');return}
+  $('setup').classList.add('hide');$('main').classList.remove('hide');$('nav').classList.remove('hide');$('setBtn').classList.remove('hide');
+  var t=today(),g=gaDays(d,t),edc=new Date(lmpOf(d).getTime()+280*864e5),wk=Math.floor(g/7),dy=g%7,pct=Math.max(0,Math.min(1,g/280));
+  var C=2*Math.PI*44;
+  $('ring').setAttribute('aria-label','อายุครรภ์ '+wk+' สัปดาห์');
+  $('ring').innerHTML='<circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 52 52)"/><text x="52" y="52" text-anchor="middle" font-weight="700" font-size="30" fill="#fff">'+wk+'</text><text x="52" y="71" text-anchor="middle" font-size="13" fill="#fff">สัปดาห์</text>';
+  $('ga').textContent=wk+' สัปดาห์ '+dy+' วัน';
+  $('tri').textContent=wk<14?'ไตรมาสที่ 1':wk<28?'ไตรมาสที่ 2':'ไตรมาสที่ 3'+(wk>=37?' · ครบกำหนดคลอดแล้ว':'');
+  $('edc').textContent='กำหนดคลอด '+th(edc);
+  var rem=days(t,edc);$('left').textContent=rem>=0?'อีก '+rem+' วัน':'เลยกำหนด '+(-rem)+' วัน';
+  var bm=babyMonth(g);$('babyT').textContent='ลูกน้อยเดือนที่ '+bm;$('babyTxt').textContent=BABY[bm-1][0];$('babyDo').textContent='เดือนนี้ควรทำ: '+BABY[bm-1][1];
+
+  // ภาวะเสี่ยง
+  var rl=riskList(d),rh;
+  if(!rl.length)rh='<span class="pill ok">ไม่พบภาวะเสี่ยงจากข้อมูลที่กรอก</span><div class="sub" style="margin-top:8px">ฝากครรภ์ตามนัดให้ครบทุกครั้งนะคะ</div>';
+  else{rh=rl.map(function(r){return '<div class="risk-item"><b>'+esc(r[0])+'</b>'+(r[1]?'<span>'+esc(r[1])+'</span>':'')+'</div>'}).join('');
+    rh+='<div class="sub" style="margin-top:10px">มาฝากครรภ์ตามนัดทุกครั้ง และบอก จนท. ทุกครั้งที่มารับบริการ ถ้าอาการเปลี่ยนแปลงมาก่อนนัดได้เลย</div>';}
+  $('riskSum').innerHTML=rh;
+  $('qR').textContent=rl.length?rl.length+' ข้อ':'ไม่มี';$('qRs').textContent=rl.length?'ดูรายละเอียด':'จากข้อมูลที่กรอก';
+
+  renderAppt(d);
+
+  // ANC 8 ครั้ง
+  var cur=ancOf(g)[0];
+  $('ancGrid').innerHTML=ANC.map(function(a,i){return '<div'+(i+1===cur?' class="now"':i+1<cur?' class="past"':'')+'><b>'+(i+1)+'</b><span>'+a[1].replace(' สัปดาห์','')+(i+1===cur?' · ตอนนี้':' สป.')+'</span></div>'}).join('');
+
+  // น้ำหนัก
+  var bmi=d.pre/Math.pow(d.ht/100,2),r=range(bmi),noChart=bmi>40;
+  var h='<div class="sub">ก่อนท้อง '+d.pre+' กก. · BMI <b>'+bmi.toFixed(1)+'</b> ('+r.name+')</div>';
+  if(noChart)h+='<div class="prev n"><b>BMI มากกว่า 40</b> ตามคู่มือแนะนำให้พบแพทย์เฉพาะทาง กราฟนี้ไม่ใช้กับกลุ่มนี้ ปรึกษา จนท. ในวันนัดนะคะ</div>';
+  else if(d.age!=null&&d.age<19)h+='<div class="prev n">กราฟนี้ใช้กับคุณแม่อายุ 19 ปีขึ้นไป ดูแนวโน้มคร่าว ๆ ได้ แต่ให้ จนท. เป็นผู้ประเมิน</div>';
+  $('qW').textContent='–';$('qWs').textContent='ยังไม่ได้บันทึก';$('qWs').style.color='';
+  if(d.w.length){var x=d.w[d.w.length-1],o=wStat(d,x.d,x.v);$('qW').textContent=x.v+' กก.';$('qWs').textContent=o.c==='n'?'บันทึกแล้ว':'น้ำหนัก'+o.t;
+    if(!noChart&&o.e){var msg=o.c==='g'?'กินอาหารครบ 5 หมู่แบบนี้ต่อไปนะคะ':o.t==='เพิ่มน้อย'?'เสี่ยงลูกตัวเล็ก กินอาหารให้ครบ 5 หมู่ เพิ่มโปรตีน และปรึกษา จนท. ในวันนัด':'เสี่ยงลูกตัวโตและการผ่าตัดคลอด ลดหวาน มัน แป้ง ขยับร่างกายเบา ๆ และปรึกษา จนท.';
+      h+='<div class="prev '+o.c+'"><b>ล่าสุด '+x.v+' กก. · น้ำหนัก'+o.t+'</b> (เพิ่ม '+(o.gain>=0?'+':'')+o.gain.toFixed(1)+' กก.)<br>'+msg+'</div>';}}
+  $('goal').innerHTML=goalHtml(d,r,bmi);
+  $('wSum').innerHTML=h;$('chart').innerHTML=noChart?'':chart(d,r);
+  var tb='';for(var i=d.w.length-1;i>=0;i--){var y=d.w[i],o2=wStat(d,y.d,y.v);
+    tb+='<div class="hist"><div><div style="font-size:15px">'+th(pd(y.d))+' · '+Math.floor(o2.gd/7)+' สัปดาห์</div><div class="sub">ช่วงนัดครั้งที่ '+o2.anc[0]+' · '+o2.t+'</div></div><div style="display:flex;align-items:center"><span class="v '+o2.c+'">'+y.v+'</span><button class="x" aria-label="ลบรายการ '+th(pd(y.d))+'" onclick="delW('+i+')">✕</button></div></div>'}
+  $('wTable').innerHTML=tb||'<div class="sub">ยังไม่มีบันทึก</div>';
+
+  buildLearn(g);
+}
+
+$('wDate').value=iso(today());$('wDate').max=iso(today());$('lmp').max=iso(today());
+buildRiskBox([]);
+$('apDate').min=iso(today());$('apPlace').addEventListener('change',function(){$('apOther').classList.toggle('hide',this.value!=='other')});
+['input','change'].forEach(function(ev){$('wDate').addEventListener(ev,prevW);$('wVal').addEventListener(ev,prevW)});
+render();
+if(load()){var hs=(location.hash||'').slice(1).split('-');go(hs[0]||'home',hs[1])}
+</script>
 </body>
 </html>
