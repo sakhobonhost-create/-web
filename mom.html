@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#D9578B">
+<meta name="theme-color" content="#C2185B">
 <title>สมุดคุณแม่ | รพ.สต.สาคอบน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
@@ -154,6 +154,17 @@ details.k[open] .ic{background:#D9578B!important}
 .hist .v{font-size:24px}.hist .v.g{color:#0E7A55}
 .num{font:700 1.25em 'Prompt';color:#C2185B}
 .prev b{font-size:1.08em}
+
+/* ===== แถบหัวสีชมพูไล่เฉด ===== */
+.top{background:linear-gradient(120deg,#B0245A,#C2185B 35%,#E8538A);border-radius:24px;padding:20px 20px;margin:14px 0 16px;color:#fff;box-shadow:0 8px 20px rgba(194,24,91,.25)}
+.top small{display:inline-block;background:#fff;color:#C2185B;border-radius:20px;padding:3px 14px;font:600 14px 'Prompt'}
+.top h1{font-size:26px;margin-top:8px;color:#fff}
+.top .tsub{font-size:15px;color:rgba(255,255,255,.92);margin-top:2px}
+.top .icon-btn{background:rgba(255,255,255,.22)}.top .icon-btn svg{stroke:#fff}
+.hero{background:linear-gradient(120deg,#B0245A,#C2185B 35%,#E8538A)!important}
+.bmi tr.me td{background:#C2185B!important}
+.pri,.anc .now{background:linear-gradient(120deg,#B0245A,#C2185B 35%,#E8538A)!important}
+.card[class*="c-"]>h2 .hb,details.k .ic{background:linear-gradient(120deg,#B0245A,#C2185B 35%,#E8538A)!important}
 svg text{font-family:'Prompt',sans-serif}
 @media (prefers-reduced-motion:no-preference){.tab{animation:f .18s ease-out}@keyframes f{from{opacity:.4}}}
 </style>
@@ -161,7 +172,7 @@ svg text{font-family:'Prompt',sans-serif}
 <body>
 
 <div class="top">
-  <div><small>รพ.สต.สาคอบน</small><h1>สมุดคุณแม่</h1></div>
+  <div><small>รพ.สต.สาคอบน</small><h1>สมุดคุณแม่ของฉัน</h1><p class="tsub">อายุครรภ์ · นัดหมาย · น้ำหนัก · ความรู้</p></div>
   <button class="icon-btn" id="setBtn" aria-label="แก้ไขข้อมูลเริ่มต้น" onclick="editSetup()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E5A64" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
 </div>
 
@@ -313,8 +324,8 @@ svg text{font-family:'Prompt',sans-serif}
 // ===== ตั้งค่าลิงก์ (ใส่เมื่อสร้างฟอร์มแล้ว เว้นว่างไว้ = ยังไม่แสดงปุ่ม) =====
 var LINKS={
   perception:'',   // แบบประเมินการรับรู้ 10 ข้อ (ภาคผนวก ก.)
-  satisfaction:'https://forms.gle/fYXZgawStb2dYgHs7', // แบบประเมินความพึงพอใจ 10 ข้อ (ภาคผนวก ข.)
-  school:'https://forms.gle/gcmp3Uxcn3gQDPSA7'        // โรงเรียนพ่อแม่ (แบบทดสอบ/บทเรียน)
+  satisfaction:'', // แบบประเมินความพึงพอใจ 10 ข้อ (ภาคผนวก ข.)
+  school:''        // โรงเรียนพ่อแม่ (แบบทดสอบ/บทเรียน)
 };
 
 var KEY='sakhobon_mom_v1', mem=null;
