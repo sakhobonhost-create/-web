@@ -88,6 +88,32 @@ nav button[aria-current=page]{color:var(--pink);font-weight:600}
 .bmi td{padding:10px 12px;background:#fff}.bmi td:first-child{border-radius:12px 0 0 12px}.bmi td:last-child{border-radius:0 12px 12px 0;text-align:right;font:600 16px 'Prompt';white-space:nowrap}
 .bmi tr.me td{background:#5B3AA8;color:#fff}
 .goalbox{background:#fff;border-radius:16px;padding:14px;border:2px solid #D9CCF8}.goalbox b.big{display:block;font:700 26px 'Prompt';color:#3A2470;line-height:1.3}
+
+/* ===== การ์ดสีเข้ม: หัวการ์ดเป็นแถบสี ===== */
+.card[class*="c-"]{padding-top:0;overflow:hidden;border-width:0;box-shadow:0 6px 18px rgba(60,20,40,.12)}
+.card[class*="c-"]>h2{margin:0 -18px 16px;padding:14px 18px;color:#fff!important;font-size:20px}
+.card[class*="c-"]>h2 .hb{background:rgba(255,255,255,.22)!important}
+.c-pink{background:#FFF0F5!important}.c-pink>h2{background:linear-gradient(120deg,#E0407F,#B0124F)}
+.c-grn{background:#ECF9F2!important}.c-grn>h2{background:linear-gradient(120deg,#16A06F,#0B6B49)}
+.c-org{background:#FFF4E8!important}.c-org>h2{background:linear-gradient(120deg,#E07A1F,#A9480A)}
+.c-pur{background:#F4EFFF!important}.c-pur>h2{background:linear-gradient(120deg,#7B5BD6,#4A2C95)}
+.c-blu{background:#EDF5FF!important}.c-blu>h2{background:linear-gradient(120deg,#2F7FD0,#174A85)}
+.c-yel{background:#FFF8E1!important}.c-yel>h2{background:linear-gradient(120deg,#C99A12,#8A6200)}
+#homeAppt.c-grn{padding-top:18px;background:linear-gradient(135deg,#E3F7EC,#C9EEDB)!important}
+.card.mini.c-yel{padding-top:18px;background:linear-gradient(135deg,#FFF4CC,#FFE69A)!important}
+.tile{border:0!important;color:#fff!important}.tile .sub,.tile span{color:rgba(255,255,255,.92)!important}
+.tile-row .tile:first-child{background:linear-gradient(140deg,#E0407F,#B0124F)}
+.tile-row .tile:last-child{background:linear-gradient(140deg,#E07A1F,#A9480A)}
+.danger{background:linear-gradient(120deg,#D32F4F,#9E0E30);color:#fff;box-shadow:0 6px 16px rgba(179,18,63,.3)}
+.danger svg{stroke:#fff}
+.rec{background:linear-gradient(120deg,#7B5BD6,#4A2C95);color:#fff;box-shadow:0 6px 16px rgba(74,44,149,.3)}
+.rec .sub{color:rgba(255,255,255,.9)!important}.rec .go{background:#fff;color:#4A2C95}
+details.k{border:0}
+details.k summary{background:var(--kc-l)}
+details.k .ic{background:var(--kc)!important}details.k .ic svg{stroke:#fff}
+details.k[open] summary{background:var(--kc);color:#fff}details.k[open] summary small{color:rgba(255,255,255,.9)}
+details.k[open] summary:after{color:#fff}details.k[open] .ic{background:rgba(255,255,255,.22)!important}
+details.k .in{padding-top:14px}
 svg text{font-family:'Prompt',sans-serif}
 @media (prefers-reduced-motion:no-preference){.tab{animation:f .18s ease-out}@keyframes f{from{opacity:.4}}}
 </style>
@@ -247,8 +273,8 @@ svg text{font-family:'Prompt',sans-serif}
 // ===== ตั้งค่าลิงก์ (ใส่เมื่อสร้างฟอร์มแล้ว เว้นว่างไว้ = ยังไม่แสดงปุ่ม) =====
 var LINKS={
   perception:'',   // แบบประเมินการรับรู้ 10 ข้อ (ภาคผนวก ก.)
-  satisfaction:'https://forms.gle/AHtH7WVuMBoScCnV9', // แบบประเมินความพึงพอใจ 10 ข้อ (ภาคผนวก ข.)
-  school:'https://forms.gle/U8z5QLqw2YKJQKDD6'        // โรงเรียนพ่อแม่ (แบบทดสอบ/บทเรียน)
+  satisfaction:'', // แบบประเมินความพึงพอใจ 10 ข้อ (ภาคผนวก ข.)
+  school:''        // โรงเรียนพ่อแม่ (แบบทดสอบ/บทเรียน)
 };
 
 var KEY='sakhobon_mom_v1', mem=null;
@@ -466,7 +492,7 @@ function buildLearn(g){
   var bm=babyMonth(g);
   KNOW.forEach(function(k){if(k.id==='baby')k.b='<ul>'+BABY.map(function(b,i){return '<li'+(i+1===bm?' style="font-weight:600;color:#5B3AA8"':'')+'><b>เดือนที่ '+(i+1)+'</b> '+b[0]+'</li>'}).join('')+'</ul>'});
   $('kList').innerHTML=KNOW.map(function(k){var extra=k.id==='school'&&LINKS.school?'<a class="btn pri" href="'+LINKS.school+'" target="_blank" rel="noopener">เข้าเรียน / ทำแบบทดสอบ</a>':'';
-    return '<details class="k" id="k-'+k.id+'"><summary><span class="sm"><span class="ic" style="background:'+k.c+'14"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+k.c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+k.i+'</svg></span><span>'+k.t+'<small>'+k.s+'</small></span></span></summary><div class="in">'+k.b+extra+'</div></details>'}).join('');
+    return '<details class="k" id="k-'+k.id+'" style="--kc:'+k.c+';--kc-l:'+k.c+'1A"><summary><span class="sm"><span class="ic" style="background:'+k.c+'14"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+k.c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+k.i+'</svg></span><span>'+k.t+'<small>'+k.s+'</small></span></span></summary><div class="in">'+k.b+extra+'</div></details>'}).join('');
   var r=recFor(g),rk=KNOW.filter(function(k){return k.id===r})[0];
   $('recSub').textContent='แนะนำสำหรับ '+Math.floor(g/7)+' สัปดาห์';$('recT').textContent=rk.t;
   $('recBtn').onclick=function(){go('learn',r)};
@@ -510,7 +536,7 @@ function render(){
   else{rh=rl.map(function(r){return '<div class="risk-item"><b>'+esc(r[0])+'</b>'+(r[1]?'<span>'+esc(r[1])+'</span>':'')+'</div>'}).join('');
     rh+='<div class="sub" style="margin-top:10px">มาฝากครรภ์ตามนัดทุกครั้ง และบอก จนท. ทุกครั้งที่มารับบริการ ถ้าอาการเปลี่ยนแปลงมาก่อนนัดได้เลย</div>';}
   $('riskSum').innerHTML=rh;
-  $('qR').textContent=rl.length?rl.length+' ข้อ':'ไม่มี';$('qRs').textContent=rl.length?'ดูรายละเอียด':'จากข้อมูลที่กรอก';$('qRs').style.color=rl.length?'var(--org)':'var(--grn)';
+  $('qR').textContent=rl.length?rl.length+' ข้อ':'ไม่มี';$('qRs').textContent=rl.length?'ดูรายละเอียด':'จากข้อมูลที่กรอก';
 
   renderAppt(d);
 
@@ -524,7 +550,7 @@ function render(){
   if(noChart)h+='<div class="prev n"><b>BMI มากกว่า 40</b> ตามคู่มือแนะนำให้พบแพทย์เฉพาะทาง กราฟนี้ไม่ใช้กับกลุ่มนี้ ปรึกษา จนท. ในวันนัดนะคะ</div>';
   else if(d.age!=null&&d.age<19)h+='<div class="prev n">กราฟนี้ใช้กับคุณแม่อายุ 19 ปีขึ้นไป ดูแนวโน้มคร่าว ๆ ได้ แต่ให้ จนท. เป็นผู้ประเมิน</div>';
   $('qW').textContent='–';$('qWs').textContent='ยังไม่ได้บันทึก';$('qWs').style.color='';
-  if(d.w.length){var x=d.w[d.w.length-1],o=wStat(d,x.d,x.v);$('qW').textContent=x.v+' กก.';$('qWs').textContent=o.c==='n'?'บันทึกแล้ว':'น้ำหนัก'+o.t;$('qWs').style.color=o.c==='g'?'var(--grn)':o.c==='r'?'var(--red)':'';
+  if(d.w.length){var x=d.w[d.w.length-1],o=wStat(d,x.d,x.v);$('qW').textContent=x.v+' กก.';$('qWs').textContent=o.c==='n'?'บันทึกแล้ว':'น้ำหนัก'+o.t;
     if(!noChart&&o.e){var msg=o.c==='g'?'กินอาหารครบ 5 หมู่แบบนี้ต่อไปนะคะ':o.t==='เพิ่มน้อย'?'เสี่ยงลูกตัวเล็ก กินอาหารให้ครบ 5 หมู่ เพิ่มโปรตีน และปรึกษา จนท. ในวันนัด':'เสี่ยงลูกตัวโตและการผ่าตัดคลอด ลดหวาน มัน แป้ง ขยับร่างกายเบา ๆ และปรึกษา จนท.';
       h+='<div class="prev '+o.c+'"><b>ล่าสุด '+x.v+' กก. · น้ำหนัก'+o.t+'</b> (เพิ่ม '+(o.gain>=0?'+':'')+o.gain.toFixed(1)+' กก.)<br>'+msg+'</div>';}}
   $('goal').innerHTML=goalHtml(d,r,bmi);
