@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ทำให้กด "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดเต็มจอเหมือนแอป -->
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="วัคซีนสาคอบน">
+<meta name="theme-color" content="#0d5c63"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="robots" content="noindex, nofollow">
+<title>ติดตามวัคซีน รพ.สต.สาคอบน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, field-worker friendly
+   IDEA: the pink/blue สมุดบันทึกสุขภาพแม่และเด็ก vaccine page, made live per child
+   PICTURE: coverage bars against target, then each child's dose grid
+   COLOUR and TYPE: same teal band as ทะเบียนประชากร, coral for overdue, amber for due; IBM Plex Sans Thai
+   LAYOUT: one column on phone; tabs ภาพรวม / รายชื่อเด็ก / นัดและเบิกวัคซีน; child card as full sheet */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f7,#0f1a1c);--card:light-dark(#fff,#18272a);--ink:light-dark(#14262a,#e7f0f0);--mute:light-dark(#5b6f73,#9db1b4);--band:light-dark(#0d5c63,#0a3f44);--acc:#e8684a;--line:light-dark(#dde6e7,#2a3c40);--chip:light-dark(#eef4f4,#22363a);--warn:light-dark(#fdeee9,#3a2620);--amb:light-dark(#fff3cd,#3a3015);--ambt:light-dark(#7a5200,#f2cf73);--ok:light-dark(#e6f3ef,#1d3530);--okt:light-dark(#1d6b55,#8fd6bd)}
+@supports not (color: light-dark(#fff,#000)){:root{color-scheme:light;--bg:#f4f7f7;--card:#fff;--ink:#14262a;--mute:#5b6f73;--band:#0d5c63;--acc:#e8684a;--line:#dde6e7;--chip:#eef4f4;--warn:#fdeee9;--amb:#fff3cd;--ambt:#7a5200;--ok:#e6f3ef;--okt:#1d6b55}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}.small{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:13px;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.s-done{background:var(--ok);color:var(--okt)}.s-over{background:var(--acc);color:#fff;font-weight:600}.s-due{background:var(--amb);color:var(--ambt);font-weight:600}.s-soon{background:var(--chip);color:var(--ink)}.s-fut{background:transparent;color:var(--mute);border:1px dashed var(--line)}.s-na{background:transparent;color:var(--mute);text-decoration:line-through}.s-ref{background:light-dark(#ece6f5,#2e2640);color:light-dark(#5b3d8a,#cbb6f0);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="jsErr" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#7f1d1d;color:#fff;padding:12px 14px;border-radius:12px;font:14px/1.5 sans-serif;white-space:pre-wrap"></div>
+<script>(function(){var b=document.getElementById('jsErr');function show(m){b.style.display='block';b.textContent='เกิดข้อผิดพลาด (แคปหน้าจอนี้ส่งให้ผู้ดูแล):\n'+m;}
+window.addEventListener('error',function(e){show((e.message||e)+(e.lineno?' · บรรทัด '+e.lineno:''))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;show((r&&r.stack)||(r&&r.message)||String(r))});
+if(!window.Promise||!window.fetch||!Array.prototype.flat){show('เบราว์เซอร์รุ่นเก่าเกินไป กรุณาอัปเดต Chrome หรือใช้มือถือเปิดแทน');}})();</script>
+
+<div id="boot" style="display:none;position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#062e22,#0b4a36);color:#fff;place-items:center;font:600 17px 'IBM Plex Sans Thai',sans-serif">
+ <div style="text-align:center"><div style="width:46px;height:46px;border-radius:50%;border:4px solid #ffffff33;border-top-color:#f2c14e;margin:0 auto 14px;animation:bspin 0.9s linear infinite"></div>กำลังเข้าสู่ระบบ…<div style="font-weight:400;font-size:13px;opacity:.75;margin-top:4px">งานติดตาม รพ.สต.สาคอบน</div></div>
+ <style>@keyframes bspin{to{transform:rotate(360deg)}}</style></div>
+<script>try{if(sessionStorage.getItem('tk'))document.getElementById('boot').style.display='grid'}catch(e){}</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* หน้า login โทนเขียว — งานติดตาม รพ.สต.สาคอบน */
+#login{padding-top:env(safe-area-inset-top);--g1:#062e22;--g2:#0b4a36;--g3:#12704f;--gold:#f2c14e;--gold2:#ffdf8a;min-height:100vh;display:grid;position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(1200px 700px at 85% 10%,#1d8a62 0,transparent 60%),radial-gradient(900px 600px at 0% 100%,#0e5a42 0,transparent 60%),linear-gradient(160deg,var(--g1),var(--g2) 55%,#08392a)}
+#login .deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#login .lw{position:relative;z-index:1;width:min(1180px,100%);margin:0 auto;padding:clamp(20px,4vw,56px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,430px);gap:clamp(20px,4vw,56px);align-items:center}
+#login .badge{display:inline-flex;gap:12px;align-items:center;background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:8px 18px 8px 8px;backdrop-filter:blur(4px)}
+#login .badge svg{width:46px;height:46px;flex:none}#login .badge b{display:block;font-size:15px}#login .badge span{font-size:13px;color:#cfe9dd}
+#login .ttl{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:700;line-height:1.02;margin:26px 0 10px;font-size:clamp(44px,7vw,92px)}
+#login .ttl em{display:block;font-style:normal;font-size:.62em;background:linear-gradient(90deg,var(--gold2),var(--gold) 50%,#d99a1e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#login .desc{border-inline-start:4px solid var(--gold);padding-inline-start:16px;color:#d9efe5;font-size:17px;max-width:620px;margin:0 0 24px}
+#login .feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#login .ft{background:#ffffff10;border:1px solid #ffffff26;border-radius:16px;padding:16px 10px;text-align:center}
+#login .ft svg{width:30px;height:30px;color:var(--gold)}#login .ft b{display:block;font-size:16px;margin-top:6px}#login .ft span{font-size:13px;color:#bfe0d2}
+#login .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#00000033;border:1px solid #ffffff22;border-radius:16px;overflow:hidden}
+#login .info>div{padding:12px 16px;display:flex;gap:10px;align-items:center}#login .info>div+div{border-inline-start:1px solid #ffffff22}#login .info .iv{display:block;line-height:1.3}
+#login .info svg{width:24px;height:24px;color:var(--gold);flex:none}#login .info small{display:block;font-size:12px;color:#bfe0d2}#login .info b{font-size:16px;display:block}
+#login .card{background:#fbfdfc;color:#123528;border-radius:26px;padding:clamp(22px,3vw,36px);box-shadow:0 30px 80px #0007}
+#login .ch{display:flex;gap:14px;align-items:center;margin-bottom:6px}#login .ch svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 6px 14px #0b4a3633)}
+#login .ch h2{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:32px;margin:0;line-height:1.1}#login .ch h2 span{background:var(--g3);color:#fff;border-radius:10px;padding:0 10px;margin-inline-start:6px}
+#login .sub{color:#4b6b5e;font-size:14px;margin:0 0 18px}
+#login label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+#login .in{position:relative}#login .in svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#7d968b}
+#login .in input{width:100%;min-height:54px;border:1.5px solid #d5e3dc;border-radius:14px;padding:0 48px 0 44px;font-size:16px;background:#fff;color:#123528}
+#login .in input:focus{outline:none;border-color:var(--g3);box-shadow:0 0 0 4px #12704f22}
+#login .eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:44px;height:44px;color:#7d968b;cursor:pointer}
+#login .err{color:#c2410c;font-size:14px;min-height:22px;margin-top:8px}
+#login #lbtn{width:100%;min-height:56px;border:0;border-radius:14px;font-size:18px;font-weight:700;color:#3a2a00;background:linear-gradient(180deg,#ffd666,var(--gold));box-shadow:0 10px 24px #f2c14e55;cursor:pointer}
+#login #lbtn:disabled{opacity:.7}
+#login .note{font-size:13px;color:#5d7a6e;margin:14px 0 0}
+#login .cf{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #e3ece7;margin-top:18px;padding-top:14px;font-size:13px;color:#5d7a6e}
+#login .fy{background:#fff4d6;color:#8a5a00;border-radius:999px;padding:3px 12px;font-weight:700}
+@media(max-width:900px){#login .lw{grid-template-columns:1fr}#login .card{order:-1}#login .hero{order:0}#login .ttl{margin-top:4px}#login .desc{display:none}#login .feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#login .mt{display:none}@media(max-width:900px){#login .mt{display:block;font-family:Kanit,sans-serif;font-weight:700;font-size:26px;line-height:1.1;margin:0 0 14px;color:#0b4a36}#login .mt em{font-style:normal;color:#b7791f;display:block;font-size:20px}#login .hero .ttl{display:none}}@media(max-width:600px){#login .badge{display:none}#login .info{grid-template-columns:1fr}#login .info>div+div{border-inline-start:0;border-top:1px solid #ffffff22}}
+@media (prefers-reduced-motion:no-preference){#login .tw{animation:tw 3.2s ease-in-out infinite}#login .tw:nth-child(2n){animation-delay:1.1s}@keyframes tw{50%{opacity:.25}}}
+</style>
+<section id="login">
+ <svg class="deco" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><pattern id="gp" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+   <radialGradient id="moon" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#f2c14e"/></radialGradient></defs>
+  <rect width="1440" height="900" fill="url(#gp)"/>
+  <path d="M960 900V430q0-90 120-150 40-20 60-60 20 40 60 60 120 60 120 150v470" fill="none" stroke="#f2c14e" stroke-opacity=".35" stroke-width="3"/>
+  <path d="M1000 900V450q0-70 100-120 25-14 40-40 15 26 40 40 100 50 100 120v450" fill="#ffffff" fill-opacity=".03"/>
+  <path d="M1330 66a56 56 0 1 0 38 98 46 46 0 1 1-38-98z" fill="url(#moon)" opacity=".95"/>
+  <g fill="#fff6cf"><circle class="tw" cx="1180" cy="80" r="2.5"/><circle class="tw" cx="1240" cy="190" r="2"/><circle class="tw" cx="1100" cy="150" r="1.8"/><circle class="tw" cx="1390" cy="240" r="2.2"/><circle class="tw" cx="980" cy="70" r="1.6"/><circle class="tw" cx="760" cy="40" r="2"/></g>
+  <g fill="#03251b" opacity=".55"><path d="M1350 900c-6-120 2-210 30-300-40 40-80 50-120 40 40-20 70-50 90-90-50 10-90 0-120-30 50 6 90-6 120-40-30-10-50-30-60-60 40 20 80 24 110 0-10 60-14 160-10 270 4 70 10 140 16 210z"/>
+   <path d="M60 900c4-90-2-160-24-230 30 30 62 38 92 30-30-16-54-38-70-70 38 8 70 0 92-24-38 4-70-6-92-30 30-8 46-24 54-46-30 16-62 18-84 0 8 46 10 124 8 208-2 54-6 110-12 162z"/></g>
+ </svg>
+ <div class="lw">
+  <div class="hero">
+   <div class="badge"><svg viewBox="0 0 64 64"><use href="#lg"/></svg><div><b>รพ.สต.สาคอบน · อบจ.ปัตตานี</b><span>ระบบติดตามประชากรและสุขภาพในพื้นที่</span></div></div>
+   <h1 class="ttl">งานติดตาม<em>รพ.สต.สาคอบน</em></h1>
+   <p class="desc">ดูแลประชากรตามละแวก อสม. ติดตามวัคซีนเด็ก 0-5 ปี และส่งงานจากเจ้าหน้าที่ถึง อสม. ในที่เดียว ข้อมูลเห็นตามสิทธิ์ของแต่ละคน</p>
+   <div class="feats">
+    <div class="ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><b>ภาพรวมรายคน</b><span>ตารางวัคซีนเด็กทุกคน</span></div>
+    <div class="ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8 8-4 1 1-4 8-8zM7 17l-4 4"/></svg><b>วัคซีนเด็ก</b><span>0-5 ปี · นัด · ความครอบคลุม</span></div>
+    <div class="ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><b>งานติดตาม</b><span>จนท. มอบหมาย อสม.</span></div>
+    <div class="ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>รายงานสรุป</b><span>รายหมู่ · ราย อสม.</span></div>
+   </div>
+   <div class="info">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="iv"><small>พื้นที่รับผิดชอบ</small><b>ต.สาคอบน อ.มายอ</b></span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a6 6 0 0 0-4-5.6"/></svg><span class="iv"><small>ทีมดูแล</small><b>จนท. · อสม.</b></span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="iv"><small>ปีงบประมาณ</small><b class="fyv">2570</b></span></div>
+   </div>
+  </div>
+  <form class="card" id="lf" autocomplete="on">
+   <svg width="0" height="0" style="position:absolute"><defs><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#fff"/><path d="M32 9 10 27v4h4v22h36V31h4v-4z" fill="#12704f"/><path d="M32 13 16 26v25h32V26z" fill="#e8f5ef"/><path d="M32 46s-11-6.4-11-13.6A5.6 5.6 0 0 1 32 29a5.6 5.6 0 0 1 11 3.4C43 39.6 32 46 32 46z" fill="#12704f"/><path d="M29 34.5h6M32 31.5v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M45 12a6 6 0 1 0 5 9.4A7 7 0 1 1 45 12z" fill="#f2c14e"/></symbol></defs></svg>
+   <div class="mt">งานติดตาม<em>รพ.สต.สาคอบน</em></div><div class="ch"><svg viewBox="0 0 64 64"><use href="#lg"/></svg><h2>เข้าสู่<span>ระบบ</span></h2></div>
+   <p class="sub">ติดตามวัคซีนเด็ก 0-5 ปี · จนท. และ อสม.</p>
+   <label for="uid">รหัสผู้ใช้</label>
+   <div class="in"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg><input id="uid" autocomplete="username" placeholder="รหัส อสม. หรือรหัส จนท." autocapitalize="characters"></div>
+   <label for="pin">รหัสผ่าน</label>
+   <div class="in"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><input id="pin" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"><button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:static;transform:none;width:22px;height:22px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+   <div class="err" id="lerr"></div>
+   <button id="lbtn">เข้าสู่ระบบ</button>
+   <p class="note">รหัสผ่านขอได้จาก จนท. รพ.สต. · ข้อมูลใช้เพื่อการดูแลสุขภาพเท่านั้น ห้ามบันทึกภาพหน้าจอหรือส่งต่อ</p>
+   <div class="cf"><span>รพ.สต.สาคอบน · อบจ.ปัตตานี</span><span class="fy">ปีงบ <span class="fyv">2570</span></span></div>
+  </form>
+ </div>
+</section>
+<script>
+(()=>{const d=new Date(),fy=d.getFullYear()+543+(d.getMonth()>=9?1:0);document.querySelectorAll('#login .fyv').forEach(e=>e.textContent=fy);
+ const eye=document.getElementById('eye'),pin=document.getElementById('pin');eye.addEventListener('click',()=>{pin.type=pin.type==='password'?'text':'password';eye.setAttribute('aria-label',pin.type==='password'?'แสดงรหัสผ่าน':'ซ่อนรหัสผ่าน')})})();
+</script>
+
+<style>#app{display:none}</style>
+<div id="busy" style="display:none;position:fixed;top:0;left:0;right:0;height:3px;background:var(--acc);z-index:40"></div>
+<div id="app">
+
+<style>
+#role option{color:#14262a}header{background:var(--band);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 2px;flex-wrap:wrap}.top h1{font-size:19px;margin:0;flex:1 1 230px;line-height:1.3}#role{flex:none;max-width:100%}
+/* เมนูด้านข้าง */
+:root{--sw:240px}
+#nav{position:fixed;left:0;top:var(--hh,64px);bottom:0;width:var(--sw);display:flex;flex-direction:column;gap:2px;overflow-y:auto;background:light-dark(#0a4c52,#08353a);padding:12px 10px 24px;z-index:6;border-right:1px solid #ffffff1a}
+#nav .ng{font-size:12px;color:#cfe7e5;opacity:.8;margin:12px 10px 4px}
+#nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;color:#fff;opacity:.85;padding:0 12px;min-height:46px;border-radius:10px;font-size:15px}
+#nav button svg{width:20px;height:20px;flex:none;opacity:.9}
+#nav button:hover{background:#ffffff14}
+#nav button.on{opacity:1;background:#ffffff26;font-weight:600;box-shadow:inset 4px 0 0 var(--acc)}
+#menuB{display:none;background:#ffffff22;color:#fff;border:0;border-radius:8px;min-width:44px;min-height:44px;font-size:20px}
+#navBg{display:none;position:fixed;inset:0;background:#0006;z-index:5}
+@media(min-width:901px){main.wrap{margin-left:calc(var(--sw) + max(3vw,16px));margin-right:auto;max-width:1040px;padding-inline:0 max(3vw,16px)}header .wrap{max-width:none;padding-inline:20px}}
+@media(max-width:900px){#menuB{display:inline-block}#nav{transform:translateX(-105%);transition:transform .25s;box-shadow:8px 0 30px #0005;top:0;z-index:30;padding-top:16px}#nav.open{transform:none}#navBg.open{display:block;z-index:29}}
+@media print{#nav,#navBg,#menuB{display:none!important}main.wrap{margin:0!important}}
+main{padding:18px 0 70px}
+.hd{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hd h2{font-size:23px;line-height:1.15;margin:0;flex:1}
+.sel{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+</style>
+<header><div class="wrap">
+  <div class="top"><button id="menuB" aria-label="เปิดเมนู">☰</button><h1>ติดตามวัคซีนเด็ก 0-5 ปี · รพ.สต.สาคอบน</h1><span class="small" id="who" style="color:#fff"></span><button id="logout" style="background:#ffffff22;color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 12px">ออก</button><span class="small" style="color:#fff;opacity:.85" id="asof"></span></div>
+  <nav id="nav" aria-label="เมนู"><div class="ng">ภาพรวม</div><button data-v="sum" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ภาพรวมความครอบคลุม</span></button><button data-v="kids"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 20a6 6 0 0 0-4-5.6"/></svg><span>รายชื่อเด็ก</span></button><button data-v="grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>ภาพรวมรายคน</span></button><div class="ng">งานติดตาม</div><button data-v="task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span>เด็กที่ อสม. ต้องติดตาม</span><span class="dot" id="tDot" style="display:none;margin-inline-start:auto;background:var(--acc);color:#fff;border-radius:10px;min-width:22px;height:22px;line-height:22px;text-align:center;font-size:12px;font-weight:700;padding:0 6px"></span></button><button data-v="aefi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>ติดตามหลังฉีด</span></button><button data-v="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>ปฏิเสธวัคซีน</span></button><button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>นัดและเบิกวัคซีน</span></button><div class="ng">รายงานและตั้งค่า</div><button data-v="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>รายงาน</span></button><button data-v="cov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ความครอบคลุม (แบบ HDC)</span></button><button data-v="sched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8 8-4 1 1-4 8-8zM7 17l-4 4"/></svg><span>ตารางวัคซีน</span></button></nav><div id="navBg"></div>
+</div></header>
+<main class="wrap">
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:start;color:var(--ink);min-height:80px}
+.k b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.k span{font-size:14px;color:var(--mute)}
+.k.over b{color:var(--acc)}.k.due b{color:var(--ambt)}.k.ok b{color:var(--okt)}
+.cohort{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cohort h3{margin:0;font-size:18px}.cohort .small{margin-bottom:8px;display:block}
+.cv{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:4px 0;font-size:15px;width:100%;background:none;border:0;color:var(--ink);text-align:start}
+.cv:hover{background:var(--chip);border-radius:8px}
+.cv .tr{position:relative;background:var(--chip);border-radius:6px;height:18px;overflow:hidden}
+.cv .fl{height:100%;border-radius:6px;transition:width .5s}.cv .fl.ok{background:var(--band)}.cv .fl.low{background:var(--acc)}
+.cv .tg{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+.cv .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.cv .n b{font-size:16px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
+</style>
+<section id="v-sum">
+  <div class="hd"><h2>ความครอบคลุมวัคซีน</h2><select class="sel" id="fMoo" aria-label="เลือกหมู่"></select></div>
+  <div id="warn"></div>
+  <div class="kpis" id="kpis"></div>
+  <style>
+  .cal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px;margin-bottom:16px}
+  .calh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.calh h3{flex:1;margin:0;font-size:18px;text-align:center}
+  .calh button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;min-width:44px;min-height:40px}
+  .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .cg .wd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
+  .cd{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:3px 4px;background:var(--bg);color:var(--ink);text-align:start;display:flex;flex-direction:column;gap:2px;font-size:12px}
+  .cd.out{visibility:hidden}.cd.today{border:2px solid var(--band)}.cd.sel{background:var(--chip);outline:2px solid var(--acc)}
+  .cd .dn{font-weight:600;font-size:13px}.cd.wk .dn{color:var(--mute)}
+  .cd .t{border-radius:4px;padding:0 3px;font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden}
+  .t.ap{background:var(--amb);color:var(--ambt);font-weight:600}.t.gv{background:var(--ok);color:var(--okt);font-weight:600}.t.ms{background:var(--warn);color:var(--acc);font-weight:600}
+  .clg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:8px 0 0}
+  .cdet{margin-top:10px}
+  @media(min-width:600px){.cd{min-height:78px;font-size:13px}.cd .t{font-size:12px}}
+  </style>
+  <div class="cal"><div class="calh"><button id="cPrev" aria-label="เดือนก่อน">‹</button><h3 id="cT"></h3><button id="cNext" aria-label="เดือนถัดไป">›</button></div>
+   <div class="cg" id="cG"></div>
+   <div class="clg"><span class="t ap" style="padding:0 6px;border-radius:4px">นัด = จนท. นัดไว้</span><span class="t gv" style="padding:0 6px;border-radius:4px">ฉีด = เด็กที่มารับแล้ว</span><span class="t ms" style="padding:0 6px;border-radius:4px">ขาด = เลยวันนัดแล้วยังไม่มา</span></div>
+   <div class="cdet" id="cD"></div></div>
+  <div class="legend"><span><i style="background:var(--band)"></i>ถึงเป้า</span><span><i style="background:var(--acc)"></i>ต่ำกว่าเป้า</span><span><i style="background:var(--ink);opacity:.55;width:3px"></i>เส้นเป้าหมาย</span></div>
+  <div id="cohorts"></div>
+  <p class="small">นับเด็กตามช่วงอายุแบบที่ใช้รายงานความครอบคลุม · แตะแถววัคซีนเพื่อดูรายชื่อเด็กที่ยังไม่ได้รับ</p>
+</section>
+
+<style>
+#v-kids,#v-plan,#v-sched,#v-aefi,#v-ref,#v-rep,#v-cov,#v-sheet,#v-grid,#v-task{display:none}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+.tools input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.fchips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:0 14px;min-height:40px;font-size:14px}
+.fchips button.on{background:var(--band);color:#fff;border-color:var(--band)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;color:var(--ink)}
+.kr:last-child{border:0}.kr:hover{background:var(--chip)}
+.kr b{font-size:16px}.kr .meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;grid-column:1}
+.ring{grid-row:1 / span 2;grid-column:2;text-align:center;line-height:1.1}
+.ring b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.ring span{font-size:12px;color:var(--mute)}
+.ring.bad b{color:var(--acc)}.ring.good b{color:var(--okt)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+</style>
+<section id="v-kids">
+  <div class="hd"><h2 id="kT">รายชื่อเด็ก 0-5 ปี</h2><span class="small" id="kN"></span><button class="btn" id="addKid">+ เพิ่มเด็กแรกเกิด</button></div>
+  <div class="tools"><select class="sel" id="kVhw" aria-label="เลือก อสม." style="grid-column:1 / -1"></select><input id="q" placeholder="ค้นหาชื่อเด็ก บ้านเลขที่ หรือชื่อผู้ปกครอง" aria-label="ค้นหา"><select class="sel" id="kMoo" aria-label="หมู่"></select></div>
+  <div class="fchips" id="kchips"></div>
+  <div class="list" id="kids"></div>
+</section>
+
+<style>
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.box h3{margin:0 0 4px;font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--chip);font-weight:600;font-size:13px}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.copy{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;min-height:40px;padding:0 12px;font-size:14px}
+</style>
+<style>
+.vb{display:flex;align-items:flex-end;gap:clamp(6px,2vw,18px);height:240px;padding:24px 4px 0;border-bottom:2px solid var(--line);overflow-x:auto}
+.vc{flex:1 0 46px;max-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.vc .v{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.vc .v small{display:block;text-align:center;font-weight:400;font-size:12px;color:var(--mute)}
+.vc .bar{width:100%;max-width:64px;border-radius:8px 8px 0 0;background:var(--band);min-height:2px;transition:height .5s}
+.vc .bar.acc{background:var(--acc)}.vc .bar.ref{background:light-dark(#6b4fa0,#a98ad8)}.vc .bar.ok{background:light-dark(#2f8a6c,#5fc29d)}
+.vl{display:flex;gap:clamp(6px,2vw,18px);padding:6px 4px 0}.vl span{flex:1 0 46px;max-width:110px;text-align:center;font-size:13px;line-height:1.25;color:var(--ink)}
+.rowk{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mtab td{white-space:nowrap}
+</style>
+<style>
+#v-grid .hd h2{flex-basis:100%}@media(max-width:600px){.gt .nm{min-width:120px;max-width:130px}}
+.gw{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.gt{border-collapse:separate;border-spacing:0;font-size:12px}
+.gt th,.gt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 4px;text-align:center;white-space:nowrap}
+.gt thead th{position:sticky;top:0;background:var(--chip);z-index:2;font-weight:600}.gt thead tr:nth-child(2) th{top:24px}
+.gt .nm{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;min-width:150px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.gt thead .nm{z-index:3;background:var(--chip)}
+.gt tbody tr{cursor:pointer}.gt tbody tr:hover td{background:var(--chip)}
+.c{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:5px;font-weight:700;font-size:12px}
+.c.done{background:var(--ok);color:var(--okt)}.c.over{background:var(--acc);color:#fff}.c.due{background:var(--amb);color:var(--ambt)}
+.c.soon{border:1.5px dashed var(--ambt);color:var(--ambt)}.c.ref{background:light-dark(#ece6f5,#2e2640);color:light-dark(#5b3d8a,#cbb6f0)}.c.na{color:var(--mute)}
+.glg{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0}.glg span{display:inline-flex;gap:4px;align-items:center}
+@media print{@page{size:A4 landscape;margin:8mm}#v-grid .gw{max-height:none;overflow:visible;border:0}.gt{font-size:9px}.c{width:16px;height:16px;line-height:16px;font-size:9px}.gt thead th,.gt .nm{position:static}}
+</style>
+<section id="v-grid">
+  <div class="hd noprint"><h2>ภาพรวมวัคซีนรายคน</h2><span class="small" id="gN"></span></div>
+  <div class="box noprint"><div class="rctl">
+   <div class="fld"><label for="gM">หมู่</label><select class="sel" id="gM"></select></div>
+   <div class="fld"><label for="gW">อสม.</label><select class="sel" id="gW"></select></div>
+   <div class="fld"><label for="gA">กลุ่มอายุ</label><select class="sel" id="gA"><option value="">0-5 ปี ทั้งหมด</option><option value="0-11">ต่ำกว่า 1 ปี</option><option value="12-23">1 ปี</option><option value="24-35">2 ปี</option><option value="36-47">3 ปี</option><option value="48-71">4-5 ปี</option></select></div>
+   <div class="fld"><label for="gF">แสดง</label><select class="sel" id="gF"><option value="">ทุกคน</option><option value="miss">เฉพาะคนที่ขาดวัคซีน</option></select></div>
+  </div></div>
+  <div class="phead"><h2>ภาพรวมวัคซีนรายคน · รพ.สต.สาคอบน</h2><div class="small" id="gP"></div></div>
+  <div class="glg"><span><i class="c done">✓</i>ได้แล้ว</span><span><i class="c over">!</i>ค้างเกิน 30 วัน</span><span><i class="c due">•</i>ถึงกำหนด</span><span><i class="c soon">○</i>จะถึงใน 30 วัน</span><span><i class="c ref">✕</i>ไม่ยินยอม</span><span><i class="c na">–</i>ไม่ต้องให้</span><span class="small">ช่องว่าง = ยังไม่ถึงอายุ</span></div>
+  <div class="gw"><table class="gt" id="gT"></table></div>
+  <div class="rowk noprint" style="margin-top:12px"><button class="btn" id="gPrint">พิมพ์ / บันทึก PDF (A4 แนวนอน)</button><span class="small">แตะแถวเพื่อเปิดบัตรวัคซีน</span></div>
+</section>
+<section id="v-task">
+  <div class="hd"><h2 id="tkT">เด็กที่ อสม. ต้องติดตาม</h2><span class="small" id="tkN"></span></div>
+  <div class="box" id="tkCtl"><div class="rctl">
+   <div class="fld"><label for="tkM">หมู่</label><select class="sel" id="tkM"></select></div>
+   <div class="fld"><label for="tkW">อสม.</label><select class="sel" id="tkW"></select></div>
+  </div><p class="small" style="margin:10px 0 0">จนท. มอบหมายได้จากบัตรวัคซีนของเด็ก (ปุ่ม "+ มอบหมาย อสม. ตาม") · <a href="#" id="tkGo">ดูเด็กที่ค้างแต่ยังไม่ได้นัด</a></p></div>
+  <div class="fchips" id="tkChips"></div>
+  <div class="list" id="tkList"></div>
+</section>
+<section id="v-aefi">
+  <div class="hd"><h2>ติดตามอาการหลังฉีด</h2><select class="sel" id="aWin" aria-label="ช่วงเวลา"><option value="30">ฉีดใน 30 วันที่ผ่านมา</option><option value="90">3 เดือนที่ผ่านมา</option><option value="365">1 ปีที่ผ่านมา</option></select></div>
+  <div class="kpis" id="aK"></div>
+  <div class="box"><h3>รอติดตาม</h3><p class="small" style="margin:0 0 8px">เด็กที่ฉีดใน 7 วันที่ผ่านมาและยังไม่ได้บันทึกการติดตาม · แตะเพื่อโทรหรือกรอกผล</p><div class="list" id="aPend"></div></div>
+  <div class="box"><h3>อาการข้างเคียงที่พบ</h3><p class="small" style="margin:0 0 4px" id="aSub"></p><div class="vb" id="aChart"></div><div class="vl" id="aLab"></div></div>
+  <div class="box"><h3>แยกตามวัคซีน</h3><div class="scroll"><table class="mtab" id="aTab"></table></div></div>
+</section>
+<section id="v-ref">
+  <div class="hd"><h2>เด็กที่ผู้ปกครองไม่ยินยอมฉีดวัคซีน</h2></div>
+  <div class="kpis" id="rK"></div>
+  <div class="box"><h3>จำนวนเด็กที่ไม่ยินยอม แยกรายหมู่</h3><p class="small" style="margin:0 0 4px">ตัวเลขใต้แท่ง = ร้อยละของเด็ก 0-5 ปีในหมู่นั้น</p><div class="vb" id="rChart"></div><div class="vl" id="rLab"></div></div>
+  <div class="box"><h3>เหตุผลที่ไม่ยินยอม</h3><div class="vb" id="rChart2"></div><div class="vl" id="rLab2"></div></div>
+  <div class="box"><h3>สรุปรายหมู่</h3><div class="scroll"><table class="mtab" id="rTab"></table></div>
+    <div style="margin-top:10px"><button class="copy" id="rCpy">คัดลอกสรุปไปวางในรายงาน</button> <span class="small" id="rMsg"></span></div></div>
+  <div class="box"><h3>รายชื่อ</h3><div class="list" id="rList"></div></div>
+</section>
+<style>
+.rctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rctl .fld{margin:0}.rctl select,.rctl input{width:100%}
+.rtab{display:flex;gap:6px;margin:12px 0 8px;flex-wrap:wrap}
+.rtab button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;min-height:40px;padding:0 16px;font-size:14px}
+.rtab button.on{background:var(--band);color:#fff;border-color:var(--band)}
+.rpt td{white-space:normal}.rpt td.n{white-space:nowrap}
+.phead{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff!important;color:#000!important;font-size:12px}
+ header,nav,#boot,#login,.noprint,.toast,#busy{display:none!important}
+ main{padding:0!important}.wrap{max-width:none;padding:0}
+ #v-rep .box,#v-rep .k{border:1px solid #999;box-shadow:none;break-inside:avoid;background:#fff!important;color:#000!important}
+ #v-rep .kpis{grid-template-columns:repeat(4,1fr)}
+ #v-cov .box{border:1px solid #999;box-shadow:none;break-inside:avoid;background:#fff!important;color:#000!important}
+ #v-cov .cvt td,#v-cov .cvt th{padding:3px 5px}
+ .phead{display:block;margin-bottom:8px}.phead h2{font-size:18px;margin:0}
+ .scroll{overflow:visible;border:0}table{font-size:11px}th{background:#eee!important;color:#000!important}
+ .pill{border:1px solid #999;background:#fff!important;color:#000!important}
+}
+</style>
+<section id="v-cov">
+  <div class="hd noprint"><h2>ความครอบคลุมวัคซีน แบบ HDC</h2></div>
+  <div class="box noprint"><div class="rctl">
+    <div class="fld"><label for="cvY">ปีงบประมาณ</label><select class="sel" id="cvY"></select></div>
+    <div class="fld"><label for="cvQ">รายชื่อของ</label><select class="sel" id="cvQ"><option value="0">ทั้งปีงบ</option><option value="1">ไตรมาส 1 (ต.ค.–ธ.ค.)</option><option value="2">ไตรมาส 2 (ม.ค.–มี.ค.)</option><option value="3">ไตรมาส 3 (เม.ย.–มิ.ย.)</option><option value="4">ไตรมาส 4 (ก.ค.–ก.ย.)</option></select></div>
+    <div class="fld"><label for="cvM">หมู่</label><select class="sel" id="cvM"></select></div>
+  </div>
+  <div class="rtab" id="cvTab" style="margin-bottom:0"><button data-g="1" class="on">ครบ 1 ปี</button><button data-g="2">ครบ 2 ปี</button><button data-g="3">ครบ 3 ปี</button><button data-g="4">ครบ 4 ปี</button><button data-g="5">ครบ 5 ปี</button></div></div>
+  <div class="phead"><h2 id="cvT"></h2><div class="small" id="cvS"></div></div>
+  <div class="box"><h3 id="cvH1"></h3><p class="small" id="cvN1" style="margin:0 0 8px"></p><div class="scroll"><table class="cvt" id="cvTb"></table></div></div>
+  <div class="box"><h3 id="cvH3"></h3><p class="small" style="margin:0 0 8px">นับจำนวนเข็มที่ฉีดในช่วงเวลานั้น ตามอายุเด็กวันที่ฉีด · เข็มที่มีแค่ ✓ ในชีต (ไม่มีวันที่) นับไม่ได้</p><div class="scroll"><table id="cvWl"></table></div></div>
+  <div class="box"><h3 id="cvH4"></h3><p class="small noprint" style="margin:0 0 8px">กดชื่อเพื่อเปิดบัตรวัคซีน</p><div class="scroll"><table class="rpt" id="cvL"></table></div></div>
+  <div class="rowk noprint" style="margin-top:12px"><button class="btn" id="cvPrint">พิมพ์ / บันทึก PDF (A4)</button><button class="copy" id="cvCopy">คัดลอกรายชื่อ</button><span class="small" id="cvMsg"></span></div>
+</section>
+<section id="v-rep">
+  <div class="hd noprint"><h2>รายงานเด็กฉีด / ไม่ฉีด ตามเกณฑ์อายุ</h2></div>
+  <div class="box noprint"><div class="rctl">
+    <div class="fld"><label for="rV">วัคซีน</label><select class="sel" id="rV"></select></div>
+    <div class="fld"><label for="rM">หมู่</label><select class="sel" id="rM"></select></div>
+    <div class="fld"><label for="rW">อสม.</label><select class="sel" id="rW"></select></div>
+    <div class="fld"><label for="rA">กลุ่มอายุ</label><select class="sel" id="rA"><option value="">ทุกคนที่ถึงเกณฑ์อายุแล้ว</option><option value="c">กำหนดช่วงอายุเอง</option></select></div>
+    <div class="fld" id="rAge" style="display:none"><label>อายุ (เดือน) ตั้งแต่–ถึง</label><div style="display:flex;gap:6px"><input class="sel" id="rA1" type="number" min="0" max="71" inputmode="numeric" placeholder="จาก"><input class="sel" id="rA2" type="number" min="0" max="71" inputmode="numeric" placeholder="ถึง"></div></div>
+  </div>
+  <p class="small" style="margin:10px 0 0" id="rCrit"></p></div>
+  <div class="phead"><h2 id="pT"></h2><div class="small" id="pS"></div></div>
+  <div class="kpis" id="rpK"></div>
+  <div class="box"><h3>สรุปรายหมู่</h3><div class="scroll"><table id="rpM"></table></div></div>
+  <div class="box"><h3>สรุปราย อสม.</h3><div class="scroll"><table id="rpW"></table></div></div>
+  <div class="rtab noprint" id="rpTab"><button data-t="no" class="on">ยังไม่ฉีด</button><button data-t="yes">ฉีดแล้ว</button><button data-t="all">ทั้งหมด</button></div>
+  <div id="rpList"></div>
+  <div class="rowk noprint" style="margin-top:12px"><button class="btn" id="rpPrint">พิมพ์ / บันทึก PDF (A4)</button><button class="copy" id="rpCopy">คัดลอกรายงาน</button><span class="small" id="rpMsg"></span></div>
+</section>
+<style>
+.sht{border-collapse:collapse;font-size:12px;background:var(--card)}
+.sht th,.sht td{border:1px solid var(--line);padding:4px 6px;text-align:center;white-space:nowrap}
+.sht th{background:var(--chip);font-weight:600}.sht td.l{text-align:left}
+.sht .nw{background:light-dark(#fff3cd,#3a3015)!important}
+.sht td.t{color:var(--okt);font-weight:700}
+.xs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.xs .box h3{font-size:16px;margin:0 0 4px}.xs code{font-size:12px;background:var(--chip);border-radius:6px;padding:1px 6px;margin:2px 2px 0 0;display:inline-block}
+</style>
+<section id="v-sheet">
+  <div class="hd"><h2>โครงสร้างชีต (แบบที่จะสร้าง)</h2></div>
+  <div class="box"><h3>ชีตหลัก — ทะเบียนวัคซีนของคุณ (ใช้ตามเดิม)</h3>
+   <p class="small" style="margin:0 0 8px">คอลัมน์เดิมไม่เปลี่ยน กรอก ✓ หรือ / ได้เหมือนเดิม · <span style="background:light-dark(#fff3cd,#3a3015);padding:0 6px;border-radius:4px">สีเหลือง</span> = คอลัมน์ที่ setup เพิ่มต่อท้ายให้ · เวลาบันทึกในแอป ระบบใส่ ✓ ลงช่องให้ · ตัวอย่างข้อมูลสมมติ 12 แถวแรก</p>
+   <div class="scroll"><table class="sht" id="shtT"></table></div></div>
+  <h3 class="s" style="margin:16px 0 8px">ชีตเสริมที่ setup สร้างให้ (เชื่อมกันด้วย PID)</h3>
+  <div class="xs" id="xsL"></div>
+</section>
+<section id="v-plan">
+  <div class="hd"><h2>นัดและเบิกวัคซีน</h2><select class="sel" id="pWin" aria-label="ช่วงเวลา"><option value="30">30 วันข้างหน้า</option><option value="14">14 วันข้างหน้า</option><option value="60">60 วันข้างหน้า</option></select></div>
+  <div class="box"><h3>จำนวนวัคซีนที่ต้องใช้ตามนัด</h3><p class="small" style="margin:0 0 8px">นับจากนัดที่ จนท. บันทึกไว้ในช่วงที่เลือก รวมกับเด็กที่ขาดนัด ใช้ประกอบการเบิกจาก รพ.มายอ (ยังไม่ได้บวกอัตราสูญเสียวัคซีน)</p><p class="small" id="noAp" style="margin:0 0 8px"></p>
+    <div class="scroll"><table id="need"></table></div></div>
+  <div class="box"><h3>รายชื่อเด็กที่นัดฉีดวัคซีน</h3><p class="small" style="margin:0 0 8px">เรียงตามวันนัด รวมเด็กที่ขาดนัด · ใช้แจ้ง อสม. ให้ตามมาตามนัด</p>
+    <div style="margin-bottom:8px"><button class="copy" id="cpy">คัดลอกรายชื่อ (ไม่มีเลขบัตร)</button> <span class="small" id="cpyMsg"></span></div>
+    <div class="list" id="appt"></div></div>
+</section>
+
+<section id="v-sched">
+  <div class="hd"><h2>ตารางวัคซีนพื้นฐานที่ระบบใช้คำนวณ</h2></div>
+  <div class="box"><div class="scroll"><table id="schT"></table></div>
+  <p class="small" style="margin:10px 0 0" id="schNote"></p></div>
+  <div class="box"><h3>ตั้งค่า</h3>
+    <div class="fld"><label for="rotaSel">วัคซีนโรต้าที่ รพ.สต. ใช้</label><select class="sel" id="rotaSel" style="width:100%"><option value="2">Rotarix — 2 ครั้ง (2, 4 เดือน)</option><option value="3">Rotavac / RotaTeq — 3 ครั้ง (2, 4, 6 เดือน)</option></select></div>
+    <div class="fld"><label for="tgt">เป้าหมายความครอบคลุม (%)</label><input class="sel" id="tgt" type="number" min="50" max="100" value="90" style="width:120px"> <span class="small">MMR ใช้ 95%</span></div>
+  </div>
+</section>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;display:none}#sheet.open{display:block}
+.sh{position:sticky;top:0;background:var(--band);color:#fff;z-index:2}
+.sh .wrap{display:flex;align-items:center;gap:10px;padding-block:12px}.sh h2{margin:0;font-size:21px;flex:1;line-height:1.2}
+.back{background:#ffffff22;color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 14px}
+.who{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.prog .big{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.prog .big small{font-size:16px;color:var(--mute);font-weight:500}
+.next{background:var(--amb);color:var(--ink);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.next.over{background:var(--warn);border:1px solid var(--acc)}
+.opts{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0 12px}
+.opts label{display:flex;gap:6px;align-items:center;min-height:36px}.opts input{width:20px;height:20px}
+.age{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.age h4{margin:0;padding:8px 14px;background:var(--chip);font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.dose:first-of-type{border-top:0}
+.dose .nm b{font-size:16px}.dose .nm span{display:block;font-size:13px;color:var(--mute)}
+.dose .act{display:flex;gap:6px;align-items:center;justify-content:end;flex-wrap:wrap}
+.rec{border:1px solid var(--band);background:var(--card);color:var(--band);border-radius:8px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600}
+.undo{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;min-height:36px}
+.rf{grid-column:1 / -1;display:none;background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:4px}.rf.open{display:block}
+.fld{display:grid;gap:4px;margin:8px 0}.fld input,.fld select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink)}
+.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:var(--band);color:#fff;font-weight:600}.btn.acc{background:var(--acc)}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.af{display:none;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin-bottom:12px}.af.open{display:block}
+.af textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}.toast.show{opacity:1}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sh"><div class="wrap"><button class="back" id="shBack">‹ กลับ</button><h2 id="shT"></h2></div></div>
+  <div class="wrap" id="shB" style="padding-bottom:60px"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// ---------- วันที่ ----------
+const T0=new Date();T0.setHours(0,0,0,0);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addM=(s,m)=>{const d=pd(s);const t=new Date(d.getFullYear(),d.getMonth()+m,d.getDate());if(t.getDate()!==d.getDate())t.setDate(0);return ymd(t)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const TODAY=ymd(T0);
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const thd=s=>s?pd(s).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
+const ageM=b=>{const d=pd(b);let m=(T0.getFullYear()-d.getFullYear())*12+T0.getMonth()-d.getMonth();if(T0.getDate()<d.getDate())m--;return m};
+const ageTxt=b=>{const m=ageM(b);if(m<1)return `${days(b,TODAY)} วัน`;const y=Math.floor(m/12),r=m%12;return (y?y+' ปี ':'')+(r?r+' เดือน':'')};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+
+// ---------- ตารางวัคซีนพื้นฐาน ----------
+const PCV_MAX=730; // PCV ให้ในเด็กอายุไม่เกิน 2 ปี
+const pcvOk=k=>ageM(k.birth)<24||['PCV1','PCV2','PCV3'].some(c=>k.dose&&k.dose[c]);
+// ยี่ห้อโรต้าของเด็กแต่ละคน: ดูจากช่องที่มี ✓ ก่อน ถ้ายังไม่เคยได้ ใช้ที่ตั้งไว้ในบัตร หรือค่าของ รพ.สต.
+const brand=k=>['RT1','RT2','RT3'].some(c=>k.dose[c])?'teq':['RX1','RX2'].some(c=>k.dose[c])?'rix':(k.rotaBrand||(ROTA===3?'teq':'rix'));
+// ช่องวัคซีนตรงกับคอลัมน์ในชีต (หัวตารางในวงเล็บ h)
+const SCHED=[
+ {c:'BCG',m:0,t:'BCG',h:'BCG',d:'วัณโรค',g:'BCG'},
+ {c:'HB1',m:0,t:'HBV',h:'HBV',d:'ตับอักเสบบี ภายใน 24 ชม.',g:'HB'},
+ {c:'HB2',m:1,t:'HB2',h:'HB2',d:'เฉพาะแม่เป็นพาหะตับอักเสบบี',g:'HB',cond:k=>k.hbMom||!!k.dose.HB2,nw:1},
+ {c:'DHH1',m:2,t:'DTP-HB-Hib1',h:'DTP-HB-Hib1',d:'คอตีบ-บาดทะยัก-ไอกรน-ตับอักเสบบี-ฮิบ',g:'DTP'},
+ {c:'P1',m:2,t:'IPV1/OPV1',h:'IPV1/OPV1',d:'โปลิโอ ครั้งที่ 1',g:'โปลิโอ'},
+ {c:'RX1',m:2,t:'Rotarix1',h:'ROTArix1',d:'โรต้า · ครั้งแรกไม่เกิน 15 สัปดาห์',g:'โรต้า',max:105,cond:k=>brand(k)==='rix'},
+ {c:'RT1',m:2,t:'RotaTeq1',h:'ROTAteq1',d:'โรต้า · ครั้งแรกไม่เกิน 15 สัปดาห์',g:'โรต้า',max:105,cond:k=>brand(k)==='teq'},
+ {c:'PCV1',m:2,t:'PCV1',h:'PCV1',d:'นิวโมคอคคัส · ให้ในเด็กอายุไม่เกิน 2 ปี',g:'PCV',max:PCV_MAX,cond:pcvOk,nw:1},
+ {c:'DHH2',m:4,t:'DTP-HB-Hib2',h:'DTP-HB-Hib2',d:'',g:'DTP'},
+ {c:'P2',m:4,t:'IPV2/OPV2',h:'IPV2/OPV2',d:'โปลิโอ ครั้งที่ 2',g:'โปลิโอ'},
+ {c:'RX2',m:4,t:'Rotarix2',h:'ROTArix2',d:'โรต้า · ครั้งสุดท้ายไม่เกิน 32 สัปดาห์',g:'โรต้า',max:224,cond:k=>brand(k)==='rix'},
+ {c:'RT2',m:4,t:'RotaTeq2',h:'ROTAteq2',d:'',g:'โรต้า',max:224,cond:k=>brand(k)==='teq'},
+ {c:'PCV2',m:4,t:'PCV2',h:'PCV2',d:'',g:'PCV',max:PCV_MAX,cond:pcvOk,nw:1},
+ {c:'DHH3',m:6,t:'DTP-HB-Hib3',h:'DTP-HB-Hib3',d:'',g:'DTP'},
+ {c:'OPV3',m:6,t:'OPV3',h:'OPV3',d:'โปลิโอชนิดหยอด',g:'โปลิโอ'},
+ {c:'RT3',m:6,t:'RotaTeq3',h:'ROTAteq3',d:'โรต้า · ครั้งสุดท้ายไม่เกิน 32 สัปดาห์',g:'โรต้า',max:224,cond:k=>brand(k)==='teq'},
+ {c:'MMR1',m:9,t:'MMR1',h:'MMR1',d:'หัด-คางทูม-หัดเยอรมัน',g:'MMR'},
+ {c:'LAJE1',m:12,t:'LAJE1',h:'LAJE1',d:'ไข้สมองอักเสบเจอี',g:'JE'},
+ {c:'PCV3',m:12,t:'PCV3',h:'PCV3',d:'เข็มกระตุ้น',g:'PCV',max:PCV_MAX,cond:pcvOk,nw:1},
+ {c:'DTP4',m:18,t:'DTP4',h:'DTP4',d:'คอตีบ-บาดทะยัก-ไอกรน',g:'DTP'},
+ {c:'OPV4',m:18,t:'OPV4',h:'OPV4',d:'โปลิโอชนิดหยอด',g:'โปลิโอ'},
+ {c:'MMR2',m:18,t:'MMR2',h:'MMR2',d:'',g:'MMR'},
+ {c:'LAJE2',m:30,t:'LAJE2',h:'LAJE2',d:'',g:'JE'},
+ {c:'DTP5',m:48,t:'DTP5',h:'DTP5',d:'',g:'DTP'},
+ {c:'OPV5',m:48,t:'OPV5',h:'OPV5',d:'',g:'โปลิโอ'}];
+const SC=Object.fromEntries(SCHED.map(s=>[s.c,s]));
+const GROUPS=[['BCG','BCG (วัณโรค)'],['HB','ตับอักเสบบี'],['DTP','คอตีบ-บาดทะยัก-ไอกรน (DTP)'],['โปลิโอ','โปลิโอ (IPV/OPV)'],['โรต้า','โรต้า'],['PCV','PCV (นิวโมคอคคัส)'],['MMR','หัด-คางทูม-หัดเยอรมัน (MMR)'],['JE','ไข้สมองอักเสบเจอี']];
+const AGEL={0:'แรกเกิด',1:'1 เดือน',2:'2 เดือน',4:'4 เดือน',6:'6 เดือน',9:'9 เดือน',12:'1 ปี',18:'1 ปี 6 เดือน',30:'2 ปี 6 เดือน',48:'4 ปี'};
+const REASONS=['กังวลเรื่องฮาลาล / ความเชื่อทางศาสนา','กลัวผลข้างเคียง','ไม่เชื่อมั่นในวัคซีน','ครอบครัว / ผู้อาวุโสไม่อนุญาต','ไม่สะดวกเดินทาง / ไม่มีเวลา','เด็กป่วยบ่อย ผู้ปกครองไม่กล้าพามา','อื่น ๆ'];
+const SX=[['none','ไม่มีอาการ'],['fever','ไข้'],['local','ปวด บวม แดง ที่ฉีด'],['cry','ร้องกวนมาก'],['rash','ผื่น'],['gi','อาเจียน / ถ่ายเหลว'],['lethargy','ซึม / ไม่ดูดนม'],['abscess','ฝี / หนองที่ฉีด'],['seizure','ชัก'],['allergy','แพ้รุนแรง หายใจลำบาก หน้าบวม'],['other','อื่น ๆ']];
+const SXL=Object.fromEntries(SX);
+const SERIOUS=['seizure','allergy'];
+let ROTA=2,TGT=90;
+const COH=[{t:'เด็กอายุครบ 1 ปี',r:[12,23],v:[['BCG',['BCG']],['HB1',['HB1']],['DTP-HB-Hib3',['DHH3']],['โปลิโอ',null],['โรต้า',null],['MMR1',['MMR1']],['PCV ครบ 3 เข็ม',['PCV1','PCV2','PCV3']]]},
+ {t:'เด็กอายุครบ 2 ปี',r:[24,35],v:[['LAJE1',['LAJE1']],['DTP4',['DTP4']],['OPV4',['OPV4']],['MMR2',['MMR2']]]},
+ {t:'เด็กอายุครบ 3 ปี',r:[36,47],v:[['LAJE2',['LAJE2']]]},
+ {t:'เด็กอายุครบ 5 ปี',r:[60,71],v:[['DTP5',['DTP5']],['OPV5',['OPV5']]]}];
+
+// ---------- หน้าโครงสร้างชีต ----------
+function renderSheetView(){const old=SCHED.filter(s=>!s.nw),nw=SCHED.filter(s=>s.nw);const by=[];old.forEach(s=>{const g=by.find(x=>x.m===s.m);g?g.c.push(s):by.push({m:s.m,c:[s]})});
+  const base=['ลำดับ','PID','ชื่อ - นามสกุล','วันเดือนปีเกิด','อายุ','ที่อยู่'];
+  let h='<thead><tr>'+base.map(b=>`<th rowspan="2">${b}</th>`).join('')+by.map(g=>`<th colspan="${g.c.length}">${AGEL[g.m]}</th>`).join('')+`<th colspan="${nw.length}" class="nw">เพิ่มใหม่ (ต่อท้าย)</th></tr><tr>`+
+    old.map(s=>`<th>${esc(s.h)}</th>`).join('')+nw.map(s=>`<th class="nw">${esc(s.h)}</th>`).join('')+'</tr></thead><tbody>';
+  const rows=KIDS.slice(0,12);
+  h+=rows.map((k,i)=>`<tr><td>${i+1}</td><td>${esc(k.id)}</td><td class="l">${esc(k.name)}</td><td>${thd(k.birth)}</td><td>${ageTxt(k.birth)}</td><td class="l">${esc(k.house)} ม.${k.moo} ต.สาคอบน</td>`+old.map(s=>`<td class="t">${k.dose[s.c]?'✓':''}</td>`).join('')+nw.map(s=>`<td class="t nw">${k.dose[s.c]?'✓':''}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  $('shtT').innerHTML=h;
+  const X=[['ละแวก อสม.','กรอกครั้งเดียวต่อบ้าน · setup ใส่รายการบ้านจากช่องที่อยู่ไว้ให้ เหลือแค่กรอกรหัส อสม.',['หมู่','บ้านเลขที่','รหัส อสม.']],
+    ['ผู้ใช้','รายชื่อ จนท. และ อสม. ที่เข้าระบบได้ · รหัสผ่านถูกเข้ารหัสอัตโนมัติหลังเข้าระบบครั้งแรก',['รหัสผู้ใช้','ชื่อ-สกุล','บทบาท (จนท./อสม.)','หมู่','รหัสผ่าน','สถานะ']],
+    ['ข้อมูลเด็กเพิ่มเติม','ข้อมูลที่ชีตหลักไม่มี',['PID','ชื่อผู้ปกครอง','ความเกี่ยวข้อง','เบอร์ผู้ปกครอง','ยินยอมเก็บเบอร์','แม่เป็นพาหะ HB','ยี่ห้อโรต้า','ย้ายออก']],
+    ['ประวัติฉีด','วันที่และสถานที่ของเข็มที่บันทึกผ่านแอป + ผลติดตามอาการหลังฉีด',['PID','วัคซีน','วันที่ฉีด','สถานที่','บันทึกโดย','ติดตามวันที่','อาการหลังฉีด','ความรุนแรง']],
+    ['นัดวัคซีน','จนท. เป็นผู้นัด',['ApptID','PID','วันนัด','วัคซีน','หมายเหตุ','สถานะ']],
+    ['ไม่ยินยอมวัคซีน','บันทึกโดย จนท. หลังให้ข้อมูลผู้ปกครอง',['PID','ทุกชนิด/บางชนิด','ชนิดวัคซีน','เหตุผล','วันที่','หนังสือแสดงเจตนา']],
+    ['งานติดตาม','จนท. มอบหมาย → อสม. บันทึกผล',['TaskID','PID','รหัส อสม.','รายละเอียด','ติดตามภายใน','สถานะ','ผลการติดตาม']],
+    ['ประวัติการใช้งาน','ใครทำอะไร เมื่อไร (PDPA)',['เวลา','ผู้ใช้','การกระทำ','รายการ']]];
+  $('xsL').innerHTML=X.map(([n,d,c])=>`<div class="box"><h3>${n}</h3><div class="small" style="margin-bottom:6px">${d}</div>${c.map(x=>`<code>${esc(x)}</code>`).join('')}</div>`).join('')}
+
+// ---------- ข้อมูลจาก Google Sheets ----------
+let VHW={},KIDS=[],TASKS=[],me=null,token=null,moos=[],WARN=null,MISSC=[];
+const vShort=n=>{const t=String(n||'').trim().replace(/^(นางสาว|น\.ส\.|นาง|นาย)\s*/,'');return t.split(/\s+/)[0]||t};
+let busyN=0;
+// ===== ลิงก์ Apps Script (ลงท้าย /exec) — ใช้ตอนเปิดหน้านี้จาก GitHub =====
+const API_URL='https://script.google.com/macros/s/AKfycbzYBY2UMxjByn_PuJzL7payJLryd39JfC_Jx-Hb45oc5t4xFbTn3C5rB-jQc6dlfkuMuw/exec';
+const inGAS=!!(window.google&&google.script&&google.script.run);
+function call(fn,...a){busyN++;$('busy').style.display='block';
+  const done=()=>{if(!--busyN)$('busy').style.display='none'};
+  const fail=e=>{done();const m=(e&&e.message)||String(e);toast(m);if(/หมดเวลา/.test(m)&&fn!=='login')doLogout();throw e};
+  if(inGAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(v=>{done();res(v)}).withFailureHandler(e=>{try{fail(e)}catch(x){rej(x)}})[fn](...a));
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL))return Promise.resolve().then(()=>fail(new Error('ยังไม่ได้ใส่ลิงก์ Apps Script (API_URL) ในไฟล์ index.html')));
+  // ส่งเป็น text/plain เพื่อให้เรียกข้าม GitHub → Google ได้
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a}),redirect:'follow'})
+    .then(r=>{if(!r.ok)throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ('+r.status+')');return r.json()},e=>{throw new Error('ไม่มีอินเทอร์เน็ต หรือเชื่อมต่อเซิร์ฟเวอร์ไม่ได้')})
+    .then(j=>{if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');done();return j.data}).catch(fail)}
+const save=()=>{};
+async function load(){const d=await call('getVaxData',token);me=d.me;VHW={};Object.entries(d.users).forEach(([id,u])=>VHW[id]={n:vShort(u.n),moo:u.moo});
+  WARN=d.warn;MISSC=d.missingCols||[];KIDS=d.kids;TASKS=d.tasks||[];KIDS.forEach(k=>{if(!VHW[k.vhw])VHW[k.vhw]={n:k.vhw||'ยังไม่กำหนด',moo:k.moo}});ROTA=d.settings.rota;TGT=d.settings.tgt;
+  moos=[...new Set(KIDS.map(k=>k.moo).concat(me.staff?Object.values(d.users).map(u=>u.moo):[me.moo]))].filter(Boolean).sort((a,b)=>a-b)}
+// ---------- สถานะรายเข็ม ----------
+// done ได้แล้ว | ref ผู้ปกครองไม่ยินยอม | over ค้าง >30 วัน | due ถึงกำหนด | soon ใน 30 วัน | fut ยังไม่ถึง | na เลยช่วงอายุ
+const isRef=(k,s)=>k.refuse&&(k.refuse.type==='all'||k.refuse.g.includes(s.g));
+function doses(k){return SCHED.filter(s=>!s.cond||s.cond(k)).map(s=>{const due=addM(k.birth,s.m);const got=k.dose[s.c];let st;
+  if(got)st='done';else if(s.max&&days(k.birth,TODAY)>s.max)st='na';else{const late=days(due,TODAY);st=late>30?'over':late>=0?'due':late>=-30?'soon':'fut';if(isRef(k,s)&&(st==='over'||st==='due'))st='ref'}
+  return {...s,due,got,st}})}
+const SL={done:'ได้แล้ว',ref:'ไม่ยินยอม',over:'ค้าง',due:'ถึงกำหนด',soon:'ใกล้ถึงกำหนด',fut:'ยังไม่ถึง',na:'เลยช่วงอายุ ไม่ต้องให้'};
+function summary(k){const ds=doses(k);const need=ds.filter(d=>['done','ref','over','due'].includes(d.st));const done=need.filter(d=>d.st==='done').length;
+  const miss=ds.filter(d=>d.st==='over'||d.st==='due');const ref=ds.filter(d=>d.st==='ref').length;
+  const nx=ds.filter(d=>['over','due','soon','fut'].includes(d.st)).sort((a,b)=>a.due.localeCompare(b.due))[0];
+  const left=ds.filter(d=>d.st!=='done'&&d.st!=='na').length;
+  return {ds,need:need.length,done,miss,ref,over:ds.filter(d=>d.st==='over').length,nx,left,
+    st:miss.some(d=>d.st==='over')?'over':miss.length?'due':ref?'ref':ds.some(d=>d.st==='soon')?'soon':'ok'}}
+const polioOk=k=>!!(k.dose.P1&&k.dose.P2&&k.dose.OPV3);
+const rotaOk=k=>brand(k)==='teq'?!!(k.dose.RT1&&k.dose.RT2&&k.dose.RT3):!!(k.dose.RX1&&k.dose.RX2);
+const covOk=(k,codes,label)=>label==='โปลิโอ'?polioOk(k):label==='โรต้า'?rotaOk(k):codes.every(c=>k.dose[c]);
+const isV=()=>!!me&&!me.staff;const mine=()=>true;
+const apSt=(k,a)=>a.vax.length&&a.vax.every(c=>k.dose[c])?'came':a.date<TODAY?'missed':'up';
+const apL={came:'มาแล้ว',missed:'ขาดนัด',up:'นัดไว้'};const apC={came:'s-done',missed:'s-over',up:'s-due'};
+const nextAp=k=>(k.appts||[]).filter(a=>apSt(k,a)==='up').sort((a,b)=>a.date.localeCompare(b.date))[0];
+const missedAp=k=>(k.appts||[]).filter(a=>apSt(k,a)==='missed');
+const active=()=>KIDS.filter(k=>!k.moveout&&ageM(k.birth)<72&&mine(k));
+const telA=p=>p?`<a class="tel" href="tel:${esc(p.replace(/[^0-9+]/g,''))}">📞 ${esc(p)}</a>`:'';
+
+// ---------- กราฟแท่งแนวตั้ง ----------
+function vbars(chart,lab,items){const mx=Math.max(1,...items.map(i=>i.v));
+  $(chart).innerHTML=items.map(i=>`<div class="vc"><span class="v">${i.v}${i.sub?`<small>${esc(i.sub)}</small>`:''}</span><div class="bar ${i.cls||''}" style="height:${i.v/mx*78}%"></div></div>`).join('');
+  $(lab).innerHTML=items.map(i=>`<span>${esc(i.l)}</span>`).join('')}
+
+// ---------- views ----------
+let view='sum',kflt='',kq='',kmoo='',covF=null,cur=null;
+const mooOpts=all=>`<option value="">${all}</option>`+moos.map(m=>`<option value="${m}">หมู่ ${m}</option>`).join('');
+const VIEWS=['sum','kids','grid','task','aefi','ref','rep','cov','plan','sched'];
+function applyRole(){$('fMoo').innerHTML=mooOpts('ทุกหมู่');$('kMoo').innerHTML=mooOpts('ทุกหมู่');$('asof').textContent='ข้อมูล ณ '+thd(TODAY);
+  $('who').textContent=me.staff?me.name:'อสม.'+vShort(me.name)+' · หมู่ '+me.moo;
+  const v=isV();['ref','rep','cov','plan','sched'].forEach(x=>$('nav').querySelector(`[data-v=${x}]`).style.display=v?'none':'');
+  $('nav').querySelector('[data-v=sum] span').textContent=v?'หน้าแรก':'ภาพรวมความครอบคลุม';$('nav').querySelector('[data-v=kids] span').textContent=v?'เด็กในละแวกของฉัน':'รายชื่อเด็ก';$('nav').querySelectorAll('.ng').forEach((g,i)=>g.style.display=v&&i===2?'none':'');
+  $('fMoo').style.display=$('kMoo').style.display=$('kVhw').style.display=v?'none':'';kvhw='';fillVhw();$('addKid').textContent=v?'+ แจ้งเด็กเกิดใหม่':'+ เพิ่มเด็กแรกเกิด';
+  document.querySelector('#v-sum .legend').style.display=v?'none':'';document.querySelector('#v-sum > p.small').style.display=v?'none':''}
+function show(v){view=v;VIEWS.forEach(x=>$('v-'+x).style.display=x===v?'block':'none');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();scrollTo(0,0)}
+const setNav=o=>{$('nav').classList.toggle('open',o);$('navBg').classList.toggle('open',o)};
+$('menuB').addEventListener('click',()=>setNav(!$('nav').classList.contains('open')));$('navBg').addEventListener('click',()=>setNav(false));
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');new ResizeObserver(hh).observe(document.querySelector('header'));
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setNav(false);if(b){if(b.dataset.v==='kids')covF=null;show(b.dataset.v)}});
+function render(){({sum:renderSum,kids:renderKids,grid:renderGrid,task:renderTask,aefi:renderAefi,ref:renderRef,rep:renderRep,cov:renderCov,plan:renderPlan,sched:renderSched})[view]()}
+$('fMoo').addEventListener('change',renderSum);
+
+function renderSum(){const w=WARN;const ws=w?[w.novhw?`${w.novhw} คนยังไม่มี อสม. (กรอกรหัส อสม. ในชีต "ละแวก อสม.")`:'',w.birth?`${w.birth} แถวอ่านวันเกิดไม่ได้`:'',w.addr?`${w.addr} คนที่อยู่ไม่มีบ้านเลขที่/หมู่`:'',w.nopid?`${w.nopid} แถวไม่มี PID`:'',MISSC.length?`หาคอลัมน์ไม่เจอ: ${MISSC.join(', ')} (กด Run setup)`:''].filter(Boolean):[];
+  $('warn').innerHTML=ws.length?`<div class="next" style="margin-bottom:14px"><b>ข้อมูลที่ควรเติมในชีต</b><br><span class="small">${ws.map(esc).join(' · ')}</span></div>`:'';const m=$('fMoo').value;const ks=active().filter(k=>!m||k.moo==m);const S=ks.map(summary);
+  const c={over:S.filter(s=>s.st==='over').length,due:S.filter(s=>s.st==='due').length,soon:S.filter(s=>s.st==='soon').length,ok:S.filter(s=>s.st==='ok'||s.st==='soon').length,ref:ks.filter(k=>k.refuse).length};
+  const tot=S.reduce((a,s)=>a+s.over,0);
+  $('kpis').innerHTML=`<div class="k"><b>${ks.length}</b><span>เด็ก 0-5 ปีในพื้นที่</span></div>
+   <button class="k ok" data-f="ok"><b>${c.ok}</b><span>ได้รับครบตามอายุ</span></button>
+   <button class="k over" data-f="over"><b>${c.over}</b><span>มีเข็มค้าง (รวม ${tot} เข็ม)</span></button>
+   <button class="k due" data-f="due"><b>${c.due}</b><span>ถึงกำหนดตอนนี้</span></button>
+   <button class="k" data-f="soon"><b>${c.soon}</b><span>จะถึงกำหนดใน 30 วัน</span></button>
+   <button class="k" data-f="ref"><b style="color:light-dark(#5b3d8a,#cbb6f0)">${c.ref}</b><span>ผู้ปกครองไม่ยินยอม</span></button>`;
+  $('kpis').querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{kflt=b.dataset.f;covF=null;kmoo=m;$('kMoo').value=m;show('kids')}));
+  renderCal();
+  if(isV()){const vn=vShort(me.name);$('v-sum').querySelector('h2').textContent='สวัสดี อสม.'+vn;
+    const todo=ks.map(k=>({k,s:summary(k)})).filter(x=>x.s.miss.length||x.k.task).sort((a,b)=>(!!b.k.task-!!a.k.task)||b.s.over-a.s.over);
+    const pend=[];ks.forEach(k=>Object.entries(k.dose).forEach(([c,d])=>{if(SC[c]&&SC[c].m>0&&d.date&&!d.fu&&days(d.date,TODAY)<=7)pend.push({k,c,d})}));
+    const ups=ks.map(k=>({k,a:nextAp(k)})).filter(x=>x.a&&x.a.date<=addDays(TODAY,14)).sort((x,y)=>x.a.date.localeCompare(y.a.date));
+    $('cohorts').innerHTML=`<div class="box"><h3>นัดฉีดวัคซีนใน 14 วัน (${ups.length} คน)</h3><p class="small" style="margin:0 0 8px">ช่วยเตือนผู้ปกครองให้พาเด็กมาตามนัด</p><div class="list">`+(ups.length?ups.map(({k,a})=>`<button class="kr" data-k="${k.id}"><b>${esc(k.name)}</b><span class="ring"><b style="font-size:15px">${thd(a.date)}</b><span>วันนัด</span></span><span class="meta">${a.vax.map(c=>`<span class="pill s-due">${esc(SC[c]?SC[c].t:c)}</span>`).join('')}</span><span class="meta"><span class="small">บ้าน ${esc(k.house)} · ${esc(k.parent||'')} ${k.phone?esc(k.phone):'(ไม่มีเบอร์)'}</span></span></button>`).join(''):'<div class="empty">ไม่มีนัดใน 14 วัน</div>')+'</div></div>'+`<div class="box"><h3>เด็กที่ต้องตามมารับวัคซีน (${todo.length} คน)</h3><p class="small" style="margin:0 0 8px">งานจาก จนท. ขึ้นก่อน · แตะชื่อเพื่อดูวัคซีนที่ขาดและโทรหาผู้ปกครอง</p><div class="list">`+
+      (todo.length?todo.map(({k,s})=>`<button class="kr" data-k="${k.id}"><b>${esc(k.name)}</b><span class="ring ${s.over?'bad':''}"><b style="font-size:16px">${s.miss.length}</b><span>เข็มที่ขาด</span></span>
+       <span class="meta">${k.task?'<span class="pill s-over">งานจาก จนท.</span>':''}${s.miss.map(d=>`<span class="pill s-${d.st}">${esc(d.t)}</span>`).join('')}</span>
+       <span class="meta"><span class="small">บ้าน ${esc(k.house)} · ${esc(k.parent||'')} ${k.phone?esc(k.phone):'(ไม่มีเบอร์)'}${k.refuse?' · ผู้ปกครองไม่ยินยอม':''}</span></span></button>`).join(''):'<div class="empty">ไม่มีเด็กที่ต้องตาม</div>')+'</div></div>'+
+      `<div class="box"><h3>ติดตามอาการหลังฉีด (${pend.length} เข็ม)</h3><p class="small" style="margin:0 0 8px">เด็กที่เพิ่งฉีดใน 7 วัน · โทรหรือเยี่ยมบ้านแล้วกรอกผล</p><div class="list">`+
+      (pend.length?pend.map(({k,c,d})=>`<button class="kr" data-k="${k.id}" data-c="${c}"><b>${esc(k.name)}</b><span class="ring"><b style="font-size:15px">${days(d.date,TODAY)} วัน</b><span>หลังฉีด</span></span><span class="meta"><span class="pill s-soon">${esc(SC[c].t)}</span><span class="small">${k.phone?esc(k.phone):'(ไม่มีเบอร์)'}</span></span></button>`).join(''):'<div class="empty">ติดตามครบแล้ว</div>')+'</div></div>';
+    $('cohorts').querySelectorAll('.kr').forEach(b=>b.addEventListener('click',()=>openKid(b.dataset.k,b.dataset.c)));return}
+  $('v-sum').querySelector('h2').textContent='ความครอบคลุมวัคซีน';
+  $('cohorts').innerHTML=COH.map((co,ci)=>{const g0=ks.filter(k=>{const a=ageM(k.birth);return a>=co.r[0]&&a<=co.r[1]});const g=g0;const nr=g.filter(k=>k.refuse).length;
+    return `<div class="cohort"><h3>${co.t}</h3><span class="small">อายุ ${co.r[0]}-${co.r[1]} เดือน · ${g.length} คน${nr?` · ในจำนวนนี้ผู้ปกครองไม่ยินยอม ${nr} คน`:''}</span>`+
+    co.v.map(([lab,codes],vi)=>{const n=g.filter(k=>covOk(k,codes,lab)).length;const p=g.length?n/g.length*100:0;const tg=/MMR/.test(lab)?95:TGT;
+      return `<button class="cv" data-c="${ci}" data-v="${vi}" ${g.length?'':'disabled'}><span>${lab}</span><span class="tr"><span class="fl ${p>=tg?'ok':'low'}" style="display:block;width:${p}%"></span><span class="tg" style="left:${tg}%"></span></span><span class="n"><b>${g.length?p.toFixed(0)+'%':'–'}</b> <span class="small">${n}/${g.length}</span></span></button>`}).join('')+'</div>'}).join('');
+  $('cohorts').querySelectorAll('.cv').forEach(b=>b.addEventListener('click',()=>{const co=COH[+b.dataset.c],[lab,codes]=co.v[+b.dataset.v];
+    covF={t:`ยังไม่ได้ ${lab} · ${co.t}`,f:k=>{const a=ageM(k.birth);return a>=co.r[0]&&a<=co.r[1]&&!covOk(k,codes,lab)}};kflt='';kmoo=m;$('kMoo').value=m;show('kids')}))}
+
+// ---------- ปฏิทินสรุป ----------
+let calY=T0.getFullYear(),calM=T0.getMonth(),calSel=TODAY;
+function calData(m){const ev={};const add=(d,key,k,x)=>{const e=ev[d]=ev[d]||{ap:new Map(),gv:new Map(),ms:new Map()};if(!e[key].has(k))e[key].set(k,[]);e[key].get(k).push(x)};
+  active().filter(k=>!m||k.moo==m).forEach(k=>{doses(k).forEach(d=>{if(d.got&&d.got.date)add(d.got.date,'gv',k,d.t)});
+    (k.appts||[]).forEach(a=>{const st=apSt(k,a);const names=a.vax.map(c=>SC[c]?SC[c].t:c);names.forEach(n=>add(a.date,'ap',k,n));if(st==='missed')names.forEach(n=>add(a.date,'ms',k,n))})});return ev}
+function renderCal(){const m=$('fMoo').value;const ev=calData(m);const first=new Date(calY,calM,1),dim=new Date(calY,calM+1,0).getDate();
+  $('cT').textContent=first.toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+  let h=['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<div class="wd">${x}</div>`).join('');
+  for(let i=0;i<first.getDay();i++)h+='<div class="cd out"></div>';
+  for(let d=1;d<=dim;d++){const ds=ymd(new Date(calY,calM,d)),e=ev[ds],wd=new Date(calY,calM,d).getDay();
+    h+=`<button class="cd ${ds===TODAY?'today':''} ${ds===calSel?'sel':''} ${wd===0||wd===6?'wk':''}" data-d="${ds}" aria-label="${thd(ds)}"><span class="dn">${d}</span>${e&&e.ap.size?`<span class="t ap">นัด ${e.ap.size}</span>`:''}${e&&e.gv.size?`<span class="t gv">ฉีด ${e.gv.size}</span>`:''}${e&&e.ms.size?`<span class="t ms">ขาด ${e.ms.size}</span>`:''}</button>`}
+  $('cG').innerHTML=h;
+  const e=ev[calSel];const sec=(t,mp,cls)=>mp&&mp.size?`<div class="small" style="margin:8px 0 4px"><b>${t} ${mp.size} คน</b></div><div class="list">`+[...mp.entries()].map(([k,v])=>`<button class="kr" data-k="${k.id}"><b>${esc(k.name)}</b><span class="ring"><b style="font-size:14px">ม.${k.moo}</b><span>${ageTxt(k.birth)}</span></span><span class="meta">${v.map(x=>`<span class="pill ${cls}">${esc(x)}</span>`).join('')}<span class="small">อสม.${esc(VHW[k.vhw].n)}${k.phone?' · '+esc(k.phone):''}</span></span></button>`).join('')+'</div>':'';
+  $('cD').innerHTML=`<div style="font-weight:600;margin-top:6px">${thd(calSel)}</div>`+((e&&(e.ap.size||e.gv.size))?sec('นัดฉีดวัคซีน',e.ap,'s-due')+sec('ขาดนัด',e.ms,'s-over')+sec('มารับวัคซีนแล้ว',e.gv,'s-done'):'<div class="small">ไม่มีนัดหรือการฉีดในวันนี้</div>')}
+$('cG').addEventListener('click',e=>{const b=e.target.closest('.cd[data-d]');if(b){calSel=b.dataset.d;renderCal()}});
+$('cD').addEventListener('click',e=>{const b=e.target.closest('.kr');if(b)openKid(b.dataset.k)});
+$('cPrev').addEventListener('click',()=>{calM--;if(calM<0){calM=11;calY--}calSel=ymd(new Date(calY,calM,1));renderCal()});
+$('cNext').addEventListener('click',()=>{calM++;if(calM>11){calM=0;calY++}calSel=ymd(new Date(calY,calM,1));renderCal()});
+
+// ---------- รายชื่อเด็ก ----------
+const KF=[['','ทั้งหมด'],['over','มีเข็มค้าง'],['due','ถึงกำหนด'],['soon','ใกล้ถึงกำหนด'],['ok','ครบตามอายุ'],['ref','ไม่ยินยอมฉีด'],['missed','ขาดนัด'],['noappt','ค้างแต่ยังไม่ได้นัด'],['new','แรกเกิด-1 เดือน'],['a0','ต่ำกว่า 1 ปี'],['a1','1-2 ปี'],['a3','3-5 ปี'],['nophone','ไม่มีเบอร์ผู้ปกครอง'],['out','ย้ายออก']];
+// เมนูกรองที่ อสม. ไม่ต้องเห็น
+const VHIDE=['soon','noappt','nophone','ref','ok'];
+function renderKids(){if(isV()&&VHIDE.includes(kflt))kflt='';$('kchips').innerHTML=(covF?`<button class="on" data-f="__cov">${esc(covF.t)} ✕</button>`:'')+KF.filter(([k])=>!(isV()&&VHIDE.includes(k))).map(([k,t])=>`<button data-f="${k}" class="${!covF&&kflt===k?'on':''}">${t}</button>`).join('');
+  let ks=(kflt==='out'?KIDS.filter(k=>k.moveout&&mine(k)):active());
+  if(kmoo)ks=ks.filter(k=>k.moo==kmoo);
+  if(covF)ks=ks.filter(covF.f);
+  const S=new Map(ks.map(k=>[k,summary(k)]));
+  if(!covF&&kflt&&kflt!=='out')ks=ks.filter(k=>{const s=S.get(k),a=ageM(k.birth);
+    return kflt==='a0'?a<12:kflt==='a1'?a>=12&&a<36:kflt==='a3'?a>=36:kflt==='new'?days(k.birth,TODAY)<=31:kflt==='ok'?(s.st==='ok'||s.st==='soon'):kflt==='ref'?!!k.refuse:kflt==='nophone'?!k.phone:kflt==='missed'?missedAp(k).length>0:kflt==='noappt'?(s.miss.length>0&&!nextAp(k)):s.st===kflt});
+  if(kvhw)ks=ks.filter(k=>k.vhw===kvhw);
+  if(kq)ks=ks.filter(k=>k.name.includes(kq)||k.house===kq||VHW[k.vhw].n.includes(kq)||(k.parent||'').includes(kq));
+  ks.sort((a,b)=>{const o={over:0,due:1,ref:2,soon:3,ok:4};const sa=S.get(a),sb=S.get(b);return o[sa.st]-o[sb.st]||sb.over-sa.over||a.birth.localeCompare(b.birth)});
+  $('kN').textContent=ks.length+' คน';
+  $('kids').innerHTML=ks.length?ks.map(k=>{const s=S.get(k);const bad=s.miss.length;
+    return `<button class="kr" data-k="${k.id}"><b>${esc(k.name)}</b>
+     <span class="ring ${s.over?'bad':s.st==='ok'?'good':''}"><b>${s.done}/${s.need}</b><span>เข็มถึงเกณฑ์</span></span>
+     <span class="meta"><span class="small">${ageTxt(k.birth)} · บ้าน ${esc(k.house)} ม.${k.moo} · อสม.${esc(VHW[k.vhw].n)}</span></span>
+     <span class="meta">${k.refuse?`<span class="pill s-ref">ไม่ยินยอม${k.refuse.type==='all'?'ทุกชนิด':' '+esc(k.refuse.g.join(', '))}</span>`:''}${s.over?`<span class="pill s-over">ค้าง ${s.over} เข็ม</span>`:''}${bad-s.over?`<span class="pill s-due">ถึงกำหนด ${bad-s.over}</span>`:''}${!bad&&!s.ref&&s.nx?`<span class="pill s-soon">ถัดไป ${esc(s.nx.t)} · ${thd(s.nx.due)}</span>`:''}${!s.nx&&!bad&&!s.ref?'<span class="pill s-done">ครบทุกเข็มแล้ว</span>':''}${bad?`<span class="small">${s.miss.slice(0,4).map(d=>esc(d.t)).join(', ')}${s.miss.length>4?' …':''}</span>`:''}${k.task?'<span class="pill s-soon">ส่ง อสม. ตามแล้ว</span>':''}${nextAp(k)?`<span class="pill s-due">นัด ${thd(nextAp(k).date)}</span>`:''}${missedAp(k).length?'<span class="pill s-over">ขาดนัด</span>':''}</span></button>`}).join(''):'<div class="empty">ไม่มีเด็กในกลุ่มนี้</div>'}
+$('kchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;covF=null;if(b.dataset.f!=='__cov')kflt=b.dataset.f;renderKids()});
+$('q').addEventListener('input',e=>{kq=e.target.value.trim();renderKids()});
+$('kMoo').addEventListener('change',e=>{kmoo=e.target.value;kvhw='';fillVhw();renderKids()});
+$('kVhw').addEventListener('change',e=>{kvhw=e.target.value;renderKids()});
+let kvhw='';
+function fillVhw(){const ids=[...new Set(KIDS.map(k=>k.vhw))].filter(v=>v&&(!kmoo||VHW[v]&&VHW[v].moo==kmoo)).sort((a,b)=>(VHW[a].moo-VHW[b].moo)||VHW[a].n.localeCompare(VHW[b].n,'th'));
+  $('kVhw').innerHTML='<option value="">อสม. — ทุกคน</option>'+ids.map(v=>`<option value="${esc(v)}" ${v===kvhw?'selected':''}>อสม.${esc(VHW[v].n)} (ม.${VHW[v].moo})</option>`).join('')}
+$('kids').addEventListener('click',e=>{const b=e.target.closest('.kr');if(b)openKid(b.dataset.k)});
+
+// ---------- แผ่นรายละเอียด ----------
+function openSheet(title,html){$('shT').textContent=title;$('shB').innerHTML=html;$('sheet').classList.add('open');document.body.style.overflow='hidden';$('sheet').scrollTop=0}
+function closeKid(){$('sheet').classList.remove('open');document.body.style.overflow='';cur=null;render()}
+$('shBack').addEventListener('click',closeKid);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('open'))closeKid()});
+
+// ---------- ฟอร์มเพิ่มเด็กแรกเกิด ----------
+$('addKid').addEventListener('click',()=>{cur=null;
+  const vOpts=m=>Object.entries(VHW).filter(([,v])=>v.moo==m&&v.n).map(([id,v])=>`<option value="${id}">${esc(v.n)}</option>`).join('');
+  openSheet('เพิ่มเด็กแรกเกิด',`<form id="nk" class="box" style="margin-top:14px">
+   <div class="rowk"><div class="fld" style="flex:0 0 7em"><label for="nkP">คำนำหน้า</label><select id="nkP" name="pre"><option>ด.ช.</option><option>ด.ญ.</option></select></div>
+   ${me.staff?`<div class="fld" style="flex:1 1 140px"><label for="nkPid">PID (ถ้ามีแล้ว)</label><input id="nkPid" name="pid" inputmode="numeric" placeholder="เว้นว่าง = ระบบใส่ TMP ให้"></div>`:''}<div class="fld" style="flex:1 1 200px"><label for="nkN">ชื่อ-สกุลเด็ก</label><input id="nkN" name="kname" required placeholder="ถ้ายังไม่ตั้งชื่อ ใส่ ทารก + นามสกุล"></div></div>
+   <div class="rowk"><div class="fld" style="flex:1 1 160px"><label for="nkB">วันเกิด</label><input id="nkB" type="date" name="birth" max="${TODAY}" value="${TODAY}" required></div>
+   <div class="fld" style="flex:1 1 160px"><label for="nkW">น้ำหนักแรกเกิด (กรัม)</label><input id="nkW" type="number" name="bw" min="300" max="6000" inputmode="numeric"></div></div>
+   <div class="fld"><label for="nkPl">สถานที่คลอด</label><select id="nkPl" name="place"><option>รพ.ปัตตานี</option><option>รพ.มายอ</option><option>รพ.เอกชน</option><option>คลอดที่บ้าน</option><option>อื่น ๆ</option></select></div>
+   <div class="rowk"><div class="fld" style="flex:0 0 8em"><label for="nkM">หมู่</label><select id="nkM" name="moo">${moos.map(m=>`<option>${m}</option>`).join('')}</select></div>
+   <div class="fld" style="flex:0 0 8em"><label for="nkH">บ้านเลขที่</label><input id="nkH" name="house" required></div>
+   <div class="fld" style="flex:1 1 140px"><label for="nkV">อสม. ผู้รับผิดชอบ</label><select id="nkV" name="vhw">${vOpts(moos[0])}</select></div></div>
+   <h3 style="margin:14px 0 0;font-size:17px">ผู้ปกครอง</h3>
+   <div class="rowk"><div class="fld" style="flex:1 1 200px"><label for="nkPa">ชื่อ-สกุลผู้ปกครอง</label><input id="nkPa" name="parent" required></div>
+   <div class="fld" style="flex:0 0 8em"><label for="nkR">เกี่ยวข้องเป็น</label><select id="nkR" name="rel"><option>แม่</option><option>พ่อ</option><option>ยาย / ย่า</option><option>ญาติ</option></select></div></div>
+   <div class="fld"><label for="nkT">เบอร์โทรผู้ปกครอง</label><input id="nkT" name="phone" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx" pattern="[0-9 +\\-]{9,15}"></div>
+   <label class="cs" style="display:flex;gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" name="consent" style="width:20px;height:20px;flex:none"> ผู้ปกครองยินยอมให้เก็บเบอร์ไว้ติดต่อเรื่องวัคซีนและสุขภาพเด็ก</label>
+   <label style="display:flex;gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" name="hb" style="width:20px;height:20px;flex:none"> แม่เป็นพาหะตับอักเสบบี (ต้องได้ HB2 ตอน 1 เดือน)</label>
+   ${isV()?'<div class="small" style="margin:10px 0">วัคซีนแรกเกิด จนท. จะตรวจสมุดสีชมพูและบันทึกให้</div>':`<h3 style="margin:14px 0 0;font-size:17px">วัคซีนแรกเกิด (ดูจากสมุดสีชมพู)</h3>
+   ${['BCG','HB1'].map(v=>`<div class="box" style="padding:10px 12px;margin:8px 0"><label style="display:flex;gap:8px;font-size:15px;align-items:center"><input type="checkbox" name="g${v}" style="width:20px;height:20px;flex:none"> ได้ ${v} แล้ว</label>
+     <div class="rowk vxd" style="display:none;margin-top:6px"><div class="fld" style="flex:1 1 150px;margin:0"><label>วันที่ได้รับ ${v}</label><input type="date" name="d${v}" max="${TODAY}"></div>
+     <div class="fld" style="flex:1 1 150px;margin:0"><label>สถานที่</label><select name="p${v}"><option>รพ.ปัตตานี</option><option>รพ.มายอ</option><option>รพ.สต.สาคอบน</option><option>รพ.เอกชน</option><option>อื่น ๆ</option></select></div></div></div>`).join('')}
+   <div class="small" style="margin-bottom:10px">บาง รพ. ไม่ได้ฉีดในวันเกิด ให้เลือกวันที่ตามสมุดสีชมพู · ถ้ายังไม่ได้ ไม่ต้องติ๊ก ระบบจะขึ้นเป็นเข็มที่ต้องตาม</div>`}
+   <button class="btn">บันทึกเด็ก และเปิดบัตรวัคซีน</button></form>`);
+  $('nkM').addEventListener('change',e=>{$('nkV').innerHTML=vOpts(e.target.value)});
+  if(isV()){$('nkM').value=String(me.moo);$('nkV').innerHTML=`<option value="${esc(me.id)}">${esc(vShort(me.name))}</option>`;$('nkV').disabled=true}
+  $('nk').addEventListener('change',e=>{const f=e.currentTarget;if(/^g(BCG|HB1)$/.test(e.target.name)){const v=e.target.name.slice(1);const box=e.target.closest('.box').querySelector('.vxd');box.style.display=e.target.checked?'flex':'none';const di=f['d'+v];di.required=e.target.checked;if(e.target.checked&&!di.value)di.value=f.birth.value}
+    if(e.target.name==='birth'){['BCG','HB1'].forEach(v=>{f['d'+v].min=f.birth.value})}
+    if(e.target.name==='place'){['BCG','HB1'].forEach(v=>{const sel=f['p'+v];if([...sel.options].some(o=>o.text===f.place.value))sel.value=f.place.value})}});
+  $('nk').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();const f=e.target;const ph=f.phone.value.trim();
+    if(ph&&!f.consent.checked){toast('ต้องได้รับความยินยอมก่อนเก็บเบอร์');return}
+    const o={pid:f.pid?f.pid.value.trim():'',name:f.pre.value+f.kname.value.trim().replace(/^(ด\.ช\.|ด\.ญ\.)/,''),birth:f.birth.value,bw:f.bw.value,birthPlace:f.place.value,moo:+f.moo.value,house:f.house.value.trim(),vhw:f.vhw.value,
+      parent:f.parent.value.trim(),rel:f.rel.value,phone:ph,consent:f.consent.checked,hbMom:f.hb.checked,doses:{}};
+    if(me.staff)for(const v of ['BCG','HB1'])if(f['g'+v].checked){if(f['d'+v].value<o.birth){toast('วันที่ได้รับ '+v+' ต้องไม่ก่อนวันเกิด');return}o.doses[v]={date:f['d'+v].value,place:f['p'+v].value}}
+    const btn=f.querySelector('button.btn');btn.disabled=true;
+    try{const r=await call('addChild',token,o);
+      KIDS.push({id:r.pid,name:o.name,sex:/^ด\.ช\./.test(o.name)?'ช':'ญ',birth:o.birth,bw:o.bw,birthPlace:o.birthPlace,moo:o.moo,house:o.house,hid:r.hid,vhw:r.vhw,parent:o.parent,rel:o.rel,phone:ph,hbMom:o.hbMom,moveout:false,refuse:null,task:null,dose:o.doses});
+      if(!VHW[r.vhw])VHW[r.vhw]={n:r.vhw||'ยังไม่กำหนด',moo:o.moo};
+      toast('เพิ่มเด็กแล้ว');openKid(r.pid)}catch(x){btn.disabled=false}})});
+
+// ---------- บัตรวัคซีนรายคน ----------
+function openKid(id,fuCode){cur=KIDS.find(k=>k.id===id);renderKid();$('sheet').classList.add('open');document.body.style.overflow='hidden';$('sheet').scrollTop=0;
+  if(fuCode){const row=$('shB').querySelector(`.dose[data-c="${fuCode}"]`);if(row){row.querySelector('.fuf').classList.add('open');row.scrollIntoView({block:'center'})}}}
+function fuForm(d){const fu=d.got.fu||{};return `<form class="rf fuf"><div class="small" style="margin-bottom:4px">ติดตามอาการหลังฉีด ${esc(d.t)} (ฉีด ${thd(d.got.date)})</div>
+  <div class="rowk"><div class="fld" style="flex:1 1 140px"><label>วันที่ติดตาม</label><input type="date" name="fd" value="${fu.date||TODAY}" min="${d.got.date}" max="${TODAY}" required></div>
+  <div class="fld" style="flex:1 1 140px"><label>วิธีติดตาม</label><select name="fm">${['โทรศัพท์','อสม. เยี่ยมบ้าน','จนท. เยี่ยมบ้าน','ผู้ปกครองพามา รพ.สต.'].map(o=>`<option ${o===fu.method?'selected':''}>${o}</option>`).join('')}</select></div></div>
+  <div class="small">อาการที่พบ (เลือกได้หลายข้อ)</div>
+  <div class="st" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${SX.map(([c,t])=>`<label style="display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:4px 12px;min-height:38px;font-size:14px;background:var(--card)"><input type="checkbox" name="sx" value="${c}" ${(fu.sx||[]).includes(c)?'checked':''}> ${t}</label>`).join('')}</div>
+  <div class="fld"><label>ความรุนแรง / การจัดการ</label><select name="sv"><option value="">— ไม่มีอาการ —</option><option value="mild" ${fu.sev==='mild'?'selected':''}>เล็กน้อย ดูแลเองที่บ้านได้</option><option value="med" ${fu.sev==='med'?'selected':''}>ต้องมาพบ จนท. / แพทย์</option><option value="severe" ${fu.sev==='severe'?'selected':''}>รุนแรง ส่งต่อโรงพยาบาล</option></select></div>
+  <div class="fld"><label>บันทึกเพิ่มเติม</label><input name="fn" value="${esc(fu.note||'')}" placeholder="เช่น ไข้ 38.2 ให้ยาลดไข้ หายใน 1 วัน"></div>
+  <button class="btn">บันทึกผลติดตาม</button></form>`}
+function renderKid(){const k=cur,s=summary(k);
+  const by={};s.ds.forEach(d=>(by[d.m]=by[d.m]||[]).push(d));
+  const nx=s.miss.length?s.miss:null;const rf=k.refuse||{};
+  openSheet(k.name,`<div class="who"><span class="pill s-soon">${k.sex==='ช'?'ชาย':'หญิง'} · อายุ ${ageTxt(k.birth)}</span><span class="small">เกิด ${thd(k.birth)}${k.birthPlace?' ที่ '+esc(k.birthPlace):''} · บ้าน ${esc(k.house)} ม.${k.moo} · อสม.${esc(VHW[k.vhw].n)}</span></div>
+   <div class="box" style="margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 200px"><span class="small">ผู้ปกครอง</span><br><b>${esc(k.parent||'—')}</b> ${k.rel?`<span class="small">(${esc(k.rel)})</span>`:''}<br>${k.phone?telA(k.phone):'<span class="small">ยังไม่มีเบอร์โทร</span>'}</div><button class="btn ghost" id="edP">แก้ไข</button>
+    <form class="rf" id="pf" style="flex-basis:100%"><div class="rowk"><div class="fld" style="flex:1 1 180px"><label>ชื่อผู้ปกครอง</label><input name="pa" value="${esc(k.parent||'')}"></div><div class="fld" style="flex:1 1 160px"><label>เบอร์โทร</label><input name="ph" type="tel" inputmode="tel" value="${esc(k.phone||'')}" pattern="[0-9 +\\-]{9,15}"></div></div>
+     <label style="display:flex;gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" name="cs" required style="width:20px;height:20px;flex:none" ${k.phone?'checked':''}> ผู้ปกครองยินยอมให้เก็บเบอร์ไว้ติดต่อเรื่องสุขภาพเด็ก</label><button class="btn">บันทึก</button></form></div>
+   ${k.refuse?`<div class="next" style="background:light-dark(#ece6f5,#2e2640)"><b>ผู้ปกครองไม่ยินยอมฉีด${rf.type==='all'?'ทุกชนิด':': '+esc(rf.g.join(', '))}</b><br><span class="small">เหตุผล: ${esc(rf.reason)} · บันทึกเมื่อ ${thd(rf.date)}${rf.doc?' · มีหนังสือแสดงเจตนา':' · ยังไม่มีหนังสือแสดงเจตนา'}${rf.note?' · '+esc(rf.note):''}</span></div>`:''}
+   <div class="prog"><div class="big">${s.done}<small>/${s.need}</small></div><div><b>${s.miss.length?`ขาด ${s.miss.length} เข็ม${s.over?` (ค้างเกิน 30 วัน ${s.over} เข็ม)`:''}`:s.ref?`ไม่ยินยอม ${s.ref} เข็ม`:'ได้รับครบตามอายุ'}</b><br><span class="small">ได้แล้ว ${Object.keys(k.dose).length} เข็ม · เหลือตลอดโปรแกรมถึงอายุ 4 ปีอีก ${s.left} เข็ม</span></div></div>
+   ${nx?`<div class="next ${s.over?'over':''}"><b>ต้องตามมารับตอนนี้:</b> ${nx.map(d=>esc(d.t)).join(', ')}<br><span class="small">เข็มที่มาช้าให้ต่อได้เลย ไม่ต้องเริ่มชุดใหม่ · จนท. พิจารณาลำดับและระยะห่างตามแนวทางกรมควบคุมโรค</span></div>`:s.nx?`<div class="next"><b>นัดถัดไป:</b> ${esc(s.nx.t)} วันที่ ${thd(s.nx.due)}</div>`:''}
+   <div class="opts"><label><input type="checkbox" id="hbm" ${k.hbMom?'checked':''}> แม่เป็นพาหะตับอักเสบบี (ต้องได้ HB2)</label><label><input type="checkbox" id="mvo" ${k.moveout?'checked':''}> ย้ายออกนอกพื้นที่</label>${['RX1','RX2','RT1','RT2','RT3'].some(c=>k.dose[c])?`<span class="small">โรต้า: ${brand(k)==='teq'?'RotaTeq (3 ครั้ง)':'Rotarix (2 ครั้ง)'} ตามช่องที่มี ✓</span>`:`<label>โรต้าที่จะให้ <select id="rb" class="sel" style="min-height:36px"><option value="rix" ${brand(k)==='rix'?'selected':''}>Rotarix (2 ครั้ง)</option><option value="teq" ${brand(k)==='teq'?'selected':''}>RotaTeq (3 ครั้ง)</option></select></label>`}</div>
+   <div class="box" style="margin:0 0 10px;padding:12px 14px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1">นัดฉีดวัคซีน</b><button class="btn" id="apB">+ นัดฉีดวัคซีน</button></div>
+     ${(k.appts||[]).length?(k.appts||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(a=>{const st=apSt(k,a);return `<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><div style="display:flex;gap:8px;align-items:center"><span class="pill ${apC[st]}">${apL[st]}</span><b style="flex:1;white-space:nowrap">${thd(a.date)}</b>${st!=='came'?`<button class="undo apx" data-ap="${esc(a.id)}">ยกเลิกนัด</button>`:''}</div><div class="small" style="margin-top:2px">${a.vax.map(c=>esc(SC[c]?SC[c].t:c)).join(', ')}${a.note?' · '+esc(a.note):''}</div></div>`}).join(''):'<div class="small" style="margin-top:6px">ยังไม่มีนัด</div>'}
+     <form class="af" id="apf" style="margin:10px 0 0"><div class="fld"><label>วันนัด</label><input type="date" name="d" min="${TODAY}" value="${addDays(TODAY,7)}" required></div>
+      <div class="small">วัคซีนที่นัด (ระบบเลือกเข็มที่ค้างและใกล้ถึงกำหนดไว้ให้ แก้ได้)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${s.ds.filter(d=>!d.got&&d.st!=='na').map(d=>`<label style="display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:4px 12px;min-height:38px;font-size:14px;background:var(--bg)"><input type="checkbox" name="v" value="${d.c}" ${['over','due','soon'].includes(d.st)?'checked':''}> ${esc(d.t)}</label>`).join('')}</div>
+      <div class="fld"><label>หมายเหตุ</label><input name="n" placeholder="เช่น นัดพร้อมคลินิกเด็กดี"></div><button class="btn">บันทึกนัด</button></form></div>
+   <div class="rowk">${s.miss.length&&!k.moveout?`<button class="btn acc" id="asg">${k.task?'ส่งงานให้ อสม. แล้ว · ส่งใหม่':'+ มอบหมาย อสม.'+esc(VHW[k.vhw].n)+' ตาม'}</button>`:''}<button class="btn ghost" id="rfB">${k.refuse?'แก้ไขการไม่ยินยอม':'บันทึกผู้ปกครองไม่ยินยอม'}</button></div>
+   <form class="af" id="af"><div class="small">ส่งถึง อสม.${esc(VHW[k.vhw].n)} · เรื่อง ตามวัคซีนเด็ก</div><textarea name="n">ค้าง ${s.miss.map(d=>d.t).join(', ')} ให้พามารับวัคซีนวันคลินิกเด็กดี${k.phone?' · โทร '+k.phone:''}</textarea>
+    <div class="fld"><label>ติดตามภายใน</label><input type="date" name="d" value="${addDays(TODAY,7)}"></div><button class="btn">ส่งให้ อสม.</button></form>
+   <form class="af" id="rf" style="border-color:light-dark(#6b4fa0,#a98ad8)"><h3 style="margin:0 0 6px;font-size:17px">ผู้ปกครองไม่ยินยอมฉีดวัคซีน</h3>
+    <div class="fld"><label>ไม่ยินยอม</label><select name="ty"><option value="all" ${rf.type==='all'?'selected':''}>ทุกชนิด</option><option value="some" ${rf.type==='some'?'selected':''}>บางชนิด (เลือกด้านล่าง)</option></select></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${GROUPS.map(([g,t])=>`<label style="display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:4px 12px;min-height:38px;font-size:14px;background:var(--bg)"><input type="checkbox" name="g" value="${g}" ${(rf.g||[]).includes(g)?'checked':''}> ${t}</label>`).join('')}</div>
+    <div class="fld"><label>เหตุผลหลัก</label><select name="rs">${REASONS.map(x=>`<option ${x===rf.reason?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="fld"><label>วันที่บันทึก</label><input type="date" name="dt" value="${rf.date||TODAY}" max="${TODAY}"></div>
+    <label style="display:flex;gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" name="doc" ${rf.doc?'checked':''} style="width:20px;height:20px;flex:none"> ผู้ปกครองลงนามหนังสือแสดงเจตนาไม่รับวัคซีนแล้ว</label>
+    <div class="fld"><label>บันทึกเพิ่มเติม (การให้ข้อมูล ผู้ที่ร่วมพูดคุย)</label><input name="nt" value="${esc(rf.note||'')}" placeholder="เช่น ผู้นำศาสนาร่วมให้ข้อมูล นัดคุยอีกครั้ง"></div>
+    <div class="rowk"><button class="btn">บันทึก</button>${k.refuse?'<button type="button" class="btn ghost" id="rfDel">ผู้ปกครองยินยอมแล้ว (ลบรายการ)</button>':''}</div></form>`+
+   Object.keys(by).map(Number).sort((a,b)=>a-b).map(m=>`<div class="age"><h4><span>${AGEL[m]}</span><span class="small">ครบกำหนด ${thd(by[m][0].due)}</span></h4>`+by[m].map(d=>{const fu=d.got&&d.got.fu;
+     const fuPill=d.got&&d.got.date&&m>0?(fu?(fu.sx.includes('none')?'<span class="pill s-done">ไม่มีอาการ</span>':`<span class="pill ${fu.sev==='severe'||fu.sx.some(x=>SERIOUS.includes(x))?'s-over':'s-due'}">${esc(fu.sx.map(x=>SXL[x]).join(', '))}</span>`):'<button class="rec" data-a="fu">ติดตามอาการ</button>'):'';
+     return `<div class="dose" data-c="${d.c}">
+      <div class="nm"><b>${esc(d.t)}</b><span>${esc(d.d)}${d.got?(d.got.date?` · ได้เมื่อ ${thd(d.got.date)}${d.got.place?' ที่ '+esc(d.got.place):''}`:' · มี ✓ ในชีต (ไม่มีวันที่)'):''}${fu?` · ติดตาม ${thd(fu.date)} (${esc(fu.method)})`:''}</span></div>
+      <div class="act"><span class="pill s-${d.st}">${SL[d.st]}</span>${fuPill}${fu?'<button class="undo" data-a="fu">แก้ผลติดตาม</button>':''}${d.got?'<button class="undo" data-a="ed">แก้ไข</button><button class="undo" data-a="un" style="color:var(--acc)">ลบ</button>':d.st!=='na'?'<button class="rec" data-a="rec">บันทึก</button>':''}</div>
+      ${d.got?(m>0&&d.got.date?fuForm(d):'')+`<form class="rf edf"><div class="small" style="margin-bottom:4px">แก้ไขการบันทึก ${esc(d.t)}</div><div class="fld"><label>วันที่ได้รับ</label><input type="date" name="d" value="${esc(d.got.date||'')}" max="${TODAY}" min="${k.birth}" required></div><div class="fld"><label>สถานที่</label><select name="p">${[...new Set((d.got.place?[d.got.place]:[]).concat(['รพ.สต.สาคอบน','รพ.มายอ','รพ.ปัตตานี','คลินิก/รพ.เอกชน','ที่อื่น (มีหลักฐานสมุดสีชมพู)']))].map(o=>`<option ${o===d.got.place?'selected':''}>${esc(o)}</option>`).join('')}</select></div><div class="rowk"><button class="btn">บันทึกการแก้ไข</button></div></form>`:d.st==='na'?'':`<form class="rf recf"><div class="fld"><label>วันที่ได้รับ</label><input type="date" name="d" value="${d.due<=TODAY?TODAY:d.due}" max="${TODAY}" min="${k.birth}" required></div>
+        <div class="fld"><label>สถานที่</label><select name="p"><option>รพ.สต.สาคอบน</option><option>รพ.มายอ</option><option>รพ.ปัตตานี</option><option>คลินิก/รพ.เอกชน</option><option>ที่อื่น (มีหลักฐานสมุดสีชมพู)</option></select></div>
+        <button class="btn">บันทึก ${esc(d.t)}</button></form>`}</div>`}).join('')+'</div>').join('')+
+   '');
+  if(isV()){const B=$('shB');B.querySelectorAll('.opts,#asg,#rfB,#af,#rf,.recf,.rec[data-a=rec],.undo[data-a=un],.undo[data-a=ed],.edf,#apB,#apf,.apx').forEach(x=>x.remove());
+    const pr=B.querySelector('.prog');pr.insertAdjacentHTML('afterend',`${k.task?`<div class="next over"><b>งานจาก จนท.:</b> ${esc(k.task.note)}<br><span class="small">ติดตามภายใน ${thd(k.task.due)}</span>
+    <form id="tdf" style="margin-top:8px"><div class="fld"><label>ผลการติดตาม</label><select name="r" class="sel"><option>พบตัว แจ้งผู้ปกครองแล้ว</option><option>ผู้ปกครองรับปากจะพามาตามนัด</option><option>ไม่พบ / ไม่อยู่บ้าน</option><option>ย้ายออก / ไม่อยู่ในพื้นที่</option></select></div><div class="fld"><label>บันทึกเพิ่มเติม</label><input name="n" class="sel" placeholder="เช่น แม่จะพามาวันพุธ"></div><button class="btn">บันทึกการติดตาม</button></form></div>`:''}<div class="small" style="margin:-4px 0 10px">อสม. ดูประวัติวัคซีน โทรหาผู้ปกครอง และบันทึกอาการหลังฉีดได้ · การบันทึกวัคซีนทำโดย จนท.</div>`)}}
+$('shB').addEventListener('click',async e=>{const k=cur;if(!k)return;const b=e.target.closest('button');
+  if(e.target.id==='hbm'||e.target.id==='mvo'){const key=e.target.id==='hbm'?'hbMom':'moveout',on=e.target.checked;
+    try{await call('setChildFlag',token,k.id,key,on);k[key]=on;renderKid();if(key==='moveout')toast(on?'ย้ายออก ไม่นับในความครอบคลุม':'กลับมาอยู่ในพื้นที่')}catch(x){e.target.checked=!on}return}
+  if(!b)return;
+  if(b.id==='asg'){$('af').classList.toggle('open');return}
+  if(b.id==='rfB'){$('rf').classList.toggle('open');return}
+  if(b.id==='edP'){$('pf').classList.toggle('open');return}
+  if(b.id==='apB'){$('apf').classList.toggle('open');return}
+  if(b.dataset.ap){b.disabled=true;try{await call('cancelAppt',token,b.dataset.ap);k.appts=k.appts.filter(a=>a.id!==b.dataset.ap);renderKid();toast('ยกเลิกนัดแล้ว')}catch(x){b.disabled=false}return}
+  if(b.id==='rfDel'){b.disabled=true;try{await call('deleteRefusal',token,k.id);k.refuse=null;renderKid();toast('ลบรายการไม่ยินยอมแล้ว')}catch(x){b.disabled=false}return}
+  const row=b.closest('.dose');if(!row)return;
+  if(b.dataset.a==='rec'){row.querySelector('.recf').classList.toggle('open');return}
+  if(b.dataset.a==='fu'){row.querySelector('.fuf').classList.toggle('open');return}
+  if(b.dataset.a==='ed'){row.querySelector('.edf').classList.toggle('open');return}
+  if(b.dataset.a==='un'&&!b.dataset.sure){b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อยืนยันลบ';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='ลบ'}},4000);return}
+  if(b.dataset.a==='un'){const c=row.dataset.c;b.disabled=true;try{await call('undoDose',token,k.id,c);delete k.dose[c];renderKid();toast('ยกเลิกการบันทึกแล้ว')}catch(x){b.disabled=false}}});
+$('shB').addEventListener('change',async e=>{if(e.target.id==='rb'&&cur){const v=e.target.value;try{await call('setChildFlag',token,cur.id,'rotaBrand',v);cur.rotaBrand=v;renderKid();toast('เปลี่ยนวัคซีนโรต้าแล้ว')}catch(x){}return}
+  const f=e.target.closest('.fuf');if(!f)return;
+  if(e.target.name==='sx'){const none=f.querySelector('input[value=none]');if(e.target.value==='none'&&e.target.checked){f.querySelectorAll('input[name=sx]').forEach(x=>{if(x!==none)x.checked=false});f.sv.value=''}else if(e.target.checked){none.checked=false;if(!f.sv.value)f.sv.value=SERIOUS.includes(e.target.value)?'severe':'mild'}}});
+$('shB').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=cur;if(!k||f.id==='nk'||!(f.id||f.closest('.dose')))return;
+  const btn=f.querySelector('button.btn');if(btn)btn.disabled=true;
+  try{
+  if(f.id==='af'){const r=await call('addTask',token,k.id,'ตามวัคซีนเด็ก',f.n.value.trim(),f.d.value);k.task={id:r.id,note:f.n.value,due:f.d.value};TASKS.push({id:r.id,pid:k.id,vhw:r.vhw,type:'ตามวัคซีนเด็ก',note:f.n.value.trim(),due:f.d.value,by:me.id,at:TODAY,status:'new',result:'',rnote:'',doneAt:''});tBadge();renderKid();toast('ส่งงานให้ อสม.'+VHW[r.vhw].n+' แล้ว');return}
+  if(f.id==='tdf'){const tid=k.task.id;await call('doneTask',token,tid,f.r.value,f.n.value.trim());TASKS.filter(t=>t.id===tid).forEach(t=>Object.assign(t,{status:'done',result:f.r.value,rnote:f.n.value.trim(),doneAt:TODAY}));k.task=null;tBadge();renderKid();toast('บันทึกการติดตามแล้ว ส่งกลับให้ จนท.');return}
+  if(f.id==='apf'){const v=[...f.querySelectorAll('input[name=v]:checked')].map(x=>x.value);if(!v.length){toast('เลือกวัคซีนที่นัดอย่างน้อย 1 ชนิด');return}
+    const id=await call('saveAppt',token,k.id,f.d.value,v,f.n.value.trim());k.appts=(k.appts||[]).concat([{id,date:f.d.value,vax:v,note:f.n.value.trim()}]);renderKid();toast('บันทึกนัด '+thd(f.d.value)+' แล้ว');return}
+  if(f.id==='pf'){const ph=f.ph.value.trim();await call('saveParent',token,k.id,f.pa.value.trim(),ph,f.cs.checked);k.parent=f.pa.value.trim();k.phone=ph;renderKid();toast('บันทึกข้อมูลผู้ปกครองแล้ว');return}
+  if(f.id==='rf'){const g=[...f.querySelectorAll('input[name=g]:checked')].map(x=>x.value);if(f.ty.value==='some'&&!g.length){toast('เลือกวัคซีนที่ไม่ยินยอมอย่างน้อย 1 ชนิด');return}
+    const o={type:f.ty.value,g:f.ty.value==='all'?[]:g,reason:f.rs.value,date:f.dt.value,doc:f.doc.checked,note:f.nt.value.trim()};await call('saveRefusal',token,k.id,o);k.refuse=o;renderKid();toast('บันทึกแล้ว');return}
+  const c=f.closest('.dose').dataset.c;
+  if(f.classList.contains('fuf')){const sx=[...f.querySelectorAll('input[name=sx]:checked')].map(x=>x.value);if(!sx.length){toast('เลือกอาการ หรือ "ไม่มีอาการ"');return}
+    const fu={date:f.fd.value,method:f.fm.value,sx,sev:sx.includes('none')?'':(f.sv.value||'mild'),note:f.fn.value.trim()};await call('saveFollowup',token,k.id,c,fu);k.dose[c].fu=fu;renderKid();
+    toast(sx.some(x=>SERIOUS.includes(x))||fu.sev==='severe'?'บันทึกแล้ว · อาการรุนแรง: แจ้งแพทย์และรายงาน AEFI ตามแนวทาง':'บันทึกผลติดตามแล้ว');return}
+  if(f.classList.contains('edf')){await call('updateDose',token,k.id,c,f.d.value,f.p.value);k.dose[c]=Object.assign({},k.dose[c],{date:f.d.value,place:f.p.value});renderKid();toast('แก้ไขแล้ว');return}
+  await call('recordDose',token,k.id,c,f.d.value,f.p.value);k.dose[c]={date:f.d.value,place:f.p.value};renderKid();toast('บันทึกวัคซีนแล้ว · อย่าลืมติดตามอาการหลังฉีด')
+  }catch(x){}finally{if(btn&&document.body.contains(btn))btn.disabled=false}});
+
+// ---------- ติดตามหลังฉีด ----------
+$('aWin').addEventListener('change',renderAefi);
+function renderAefi(){const w=+$('aWin').value,from=addDays(TODAY,-w);const all=[];
+  KIDS.filter(mine).forEach(k=>Object.entries(k.dose).forEach(([c,d])=>{if(SC[c]&&SC[c].m>0&&d.date&&d.date>=from)all.push({k,c,d})}));
+  const fu=all.filter(x=>x.d.fu),none=fu.filter(x=>x.d.fu.sx.includes('none')),sym=fu.filter(x=>!x.d.fu.sx.includes('none'));
+  const ser=sym.filter(x=>x.d.fu.sev==='severe'||x.d.fu.sx.some(s=>SERIOUS.includes(s)));
+  const visits=new Set(all.map(x=>x.k.id+x.d.date)).size;
+  $('aK').innerHTML=`<div class="k"><b>${all.length}</b><span>เข็มที่ฉีด (${visits} ครั้งที่มารับ)</span></div><div class="k ok"><b>${fu.length}</b><span>ติดตามแล้ว (${all.length?Math.round(fu.length/all.length*100):0}%)</span></div><div class="k"><b>${none.length}</b><span>ไม่มีอาการ</span></div><div class="k due"><b>${sym.length}</b><span>มีอาการข้างเคียง</span></div><div class="k over"><b>${ser.length}</b><span>รุนแรง / ส่งต่อ</span></div>`;
+  const pend=[];KIDS.filter(mine).forEach(k=>Object.entries(k.dose).forEach(([c,d])=>{if(SC[c]&&SC[c].m>0&&d.date&&!d.fu&&days(d.date,TODAY)<=7)pend.push({k,c,d})}));
+  pend.sort((a,b)=>a.d.date.localeCompare(b.d.date));
+  $('aPend').innerHTML=pend.length?pend.map(({k,c,d})=>`<button class="kr" data-k="${k.id}" data-c="${c}"><b>${esc(k.name)}</b><span class="ring"><b style="font-size:15px">${days(d.date,TODAY)} วัน</b><span>หลังฉีด</span></span>
+    <span class="meta"><span class="pill s-soon">${esc(SC[c].t)}</span><span class="small">ฉีด ${thd(d.date)} · ${esc(k.parent||'')} ${k.phone?esc(k.phone):'(ไม่มีเบอร์)'} · อสม.${esc(VHW[k.vhw].n)}</span></span></button>`).join(''):'<div class="empty">ติดตามครบแล้ว</div>';
+  const cnt=SX.filter(([c])=>c!=='none').map(([c,t])=>({l:t,v:sym.filter(x=>x.d.fu.sx.includes(c)).length,cls:SERIOUS.includes(c)?'acc':''}));
+  vbars('aChart','aLab',[{l:'ไม่มีอาการ',v:none.length,cls:'ok',sub:fu.length?Math.round(none.length/fu.length*100)+'%':''},...cnt.filter(x=>x.v||['fever','local','cry','rash'].includes(SX.find(s=>s[1]===x.l)[0]))]);
+  $('aSub').textContent=`จากการติดตาม ${fu.length} เข็ม · เด็ก 1 คนมีได้หลายอาการ`;
+  const byG={};fu.forEach(x=>{const g=SC[x.c].t.replace(/\d+$/,'');(byG[g]=byG[g]||{n:0,s:0,f:0,l:0});byG[g].n++;if(!x.d.fu.sx.includes('none'))byG[g].s++;if(x.d.fu.sx.includes('fever'))byG[g].f++;if(x.d.fu.sx.includes('local'))byG[g].l++});
+  $('aTab').innerHTML='<thead><tr><th>วัคซีน</th><th class="r">ติดตาม</th><th class="r">มีอาการ</th><th class="r">%</th><th class="r">ไข้</th><th class="r">ปวดบวมแดง</th></tr></thead><tbody>'+Object.keys(byG).sort().map(g=>{const x=byG[g];return `<tr><td>${esc(g)}</td><td class="r">${x.n}</td><td class="r">${x.s}</td><td class="r">${Math.round(x.s/x.n*100)}%</td><td class="r">${x.f}</td><td class="r">${x.l}</td></tr>`}).join('')+'</tbody>'}
+$('aPend').addEventListener('click',e=>{const b=e.target.closest('.kr');if(b)openKid(b.dataset.k,b.dataset.c)});
+
+// ---------- ไม่ยินยอม ----------
+let refTxt='';
+function renderRef(){const ks=active();const rf=ks.filter(k=>k.refuse);
+  const all=rf.filter(k=>k.refuse.type==='all').length,doc=rf.filter(k=>k.refuse.doc).length;
+  $('rK').innerHTML=`<div class="k"><b style="color:light-dark(#5b3d8a,#cbb6f0)">${rf.length}</b><span>เด็กที่ผู้ปกครองไม่ยินยอม (${ks.length?(rf.length/ks.length*100).toFixed(1):0}% ของเด็ก 0-5 ปี)</span></div><div class="k"><b>${all}</b><span>ไม่ยินยอมทุกชนิด</span></div><div class="k"><b>${rf.length-all}</b><span>ไม่ยินยอมบางชนิด</span></div><div class="k"><b>${doc}/${rf.length}</b><span>มีหนังสือแสดงเจตนา</span></div>`;
+  const per=moos.map(m=>{const g=ks.filter(k=>k.moo===m),x=g.filter(k=>k.refuse);return {m,g:g.length,n:x.length,all:x.filter(k=>k.refuse.type==='all').length}});
+  vbars('rChart','rLab',per.map(p=>({l:`หมู่ ${p.m}`,v:p.n,cls:'ref',sub:p.g?(p.n/p.g*100).toFixed(1)+'%':''})));
+  vbars('rChart2','rLab2',REASONS.map(x=>({l:x,v:rf.filter(k=>k.refuse.reason===x).length,cls:'ref'})).filter(x=>x.v||!/อื่น|ป่วยบ่อย/.test(x.l)));
+  $('rTab').innerHTML='<thead><tr><th>หมู่</th><th class="r">เด็ก 0-5 ปี</th><th class="r">ไม่ยินยอม</th><th class="r">ร้อยละ</th><th class="r">ทุกชนิด</th><th class="r">บางชนิด</th></tr></thead><tbody>'+
+    per.map(p=>`<tr><td>หมู่ ${p.m}</td><td class="r">${p.g}</td><td class="r"><b>${p.n}</b></td><td class="r">${p.g?(p.n/p.g*100).toFixed(1):0}</td><td class="r">${p.all}</td><td class="r">${p.n-p.all}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td><b>รวม</b></td><td class="r"><b>${ks.length}</b></td><td class="r"><b>${rf.length}</b></td><td class="r"><b>${ks.length?(rf.length/ks.length*100).toFixed(1):0}</b></td><td class="r"><b>${all}</b></td><td class="r"><b>${rf.length-all}</b></td></tr></tfoot>`;
+  refTxt=`สรุปเด็ก 0-5 ปีที่ผู้ปกครองไม่ยินยอมรับวัคซีน รพ.สต.สาคอบน ณ ${thd(TODAY)}\n`+per.map(p=>`หมู่ ${p.m}: ${p.n} คน จากเด็ก ${p.g} คน (${p.g?(p.n/p.g*100).toFixed(1):0}%)`).join('\n')+`\nรวม ${rf.length} คน (${ks.length?(rf.length/ks.length*100).toFixed(1):0}%) · ทุกชนิด ${all} คน · บางชนิด ${rf.length-all} คน\nเหตุผล: `+REASONS.map(x=>[x,rf.filter(k=>k.refuse.reason===x).length]).filter(a=>a[1]).map(a=>`${a[0]} ${a[1]} คน`).join(', ');
+  $('rList').innerHTML=rf.length?rf.sort((a,b)=>a.moo-b.moo).map(k=>`<button class="kr" data-k="${k.id}"><b>${esc(k.name)}</b><span class="ring"><b style="font-size:15px">ม.${k.moo}</b><span>${ageTxt(k.birth)}</span></span>
+    <span class="meta"><span class="pill s-ref">${k.refuse.type==='all'?'ทุกชนิด':esc(k.refuse.g.join(', '))}</span><span class="small">${esc(k.refuse.reason)}${k.refuse.doc?' · มีหนังสือ':''}</span></span></button>`).join(''):'<div class="empty">ไม่มีรายการ</div>'}
+$('rList').addEventListener('click',e=>{const b=e.target.closest('.kr');if(b)openKid(b.dataset.k)});
+$('rCpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(refTxt);$('rMsg').textContent='คัดลอกแล้ว'}catch(e){$('rMsg').textContent='คัดลอกไม่ได้ในหน้านี้'}});
+
+
+
+
+// ---------- เด็กที่ อสม. ต้องติดตาม ----------
+let tkF='new';
+const tkRes=['พบตัว แจ้งผู้ปกครองแล้ว','ผู้ปกครองรับปากจะพามาตามนัด','ไม่พบ / ไม่อยู่บ้าน','ย้ายออก / ไม่อยู่ในพื้นที่'];
+function tBadge(){const n=TASKS.filter(t=>t.status==='new').length;const d=$('tDot');if(d){d.textContent=n;d.style.display=n?'':'none'}}
+function renderTask(){tBadge();const v=isV();$('tkCtl').style.display=v?'none':'';$('tkT').textContent=v?'เด็กที่ จนท. ให้ฉันติดตาม':'เด็กที่ อสม. ต้องติดตาม';
+  if(!$('tkM').options.length)$('tkM').innerHTML=mooOpts('ทุกหมู่');
+  const m=$('tkM').value,cw=$('tkW').value;const ids=[...new Set(TASKS.map(t=>t.vhw))].filter(x=>x&&(!m||(VHW[x]||{}).moo==m));
+  $('tkW').innerHTML='<option value="">ทุกคน</option>'+ids.map(x=>`<option value="${esc(x)}" ${x===cw?'selected':''}>${esc((VHW[x]||{n:x}).n)}${VHW[x]&&VHW[x].moo?' (ม.'+VHW[x].moo+')':''}</option>`).join('');
+  const w=$('tkW').value;const kid=id=>KIDS.find(k=>k.id===id);
+  let L=TASKS.filter(t=>kid(t.pid)&&(!m||kid(t.pid).moo==m)&&(!w||t.vhw===w));
+  const nN=L.filter(t=>t.status==='new').length,nL=L.filter(t=>t.status==='new'&&t.due&&t.due<TODAY).length;
+  $('tkChips').innerHTML=[['new',`รอติดตาม (${nN})`],['late',`เลยกำหนด (${nL})`],['done',`ติดตามแล้ว (${L.length-nN})`],['all','ทั้งหมด']].map(([k,t])=>`<button data-t="${k}" class="${tkF===k?'on':''}">${t}</button>`).join('');
+  L=L.filter(t=>tkF==='all'||(tkF==='late'?t.status==='new'&&t.due&&t.due<TODAY:t.status===tkF)).sort((a,b)=>(a.status===b.status?0:a.status==='new'?-1:1)||String(a.due).localeCompare(String(b.due)));
+  $('tkN').textContent=`${L.length} รายการ`;
+  $('tkList').innerHTML=L.length?L.map(t=>{const k=kid(t.pid),s=summary(k),late=t.status==='new'&&t.due&&t.due<TODAY;
+    return `<div class="kr" data-k="${esc(k.id)}" data-t="${esc(t.id)}" style="cursor:default">
+      <b>${esc(k.name)}</b>
+      <span class="ring ${late?'bad':t.status==='done'?'good':''}"><b style="font-size:14px">${t.status==='done'?'✓':thd(t.due)}</b><span>${t.status==='done'?'ติดตามแล้ว':late?'เลยกำหนด':'ติดตามภายใน'}</span></span>
+      <span class="meta"><span class="small">${ageTxt(k.birth)} · บ้าน ${esc(k.house)} ม.${k.moo}${v?'':' · อสม.'+esc((VHW[t.vhw]||{n:t.vhw}).n)} · ${esc(k.parent||'')} ${k.phone?telA(k.phone):'(ไม่มีเบอร์)'}</span></span>
+      <span class="meta">${s.miss.map(d=>`<span class="pill s-${d.st}">${esc(d.t)}</span>`).join('')}${nextAp(k)?`<span class="pill s-due">นัด ${thd(nextAp(k).date)}</span>`:''}</span>
+      <span class="meta" style="grid-column:1 / -1"><span class="small">งานจาก จนท.: ${esc(t.note||t.type)} · มอบหมาย ${thd(t.at)}</span></span>
+      ${t.status==='done'?`<span class="meta" style="grid-column:1 / -1"><span class="pill s-done">✓ ${esc(t.result)}</span>${t.rnote?`<span class="small">${esc(t.rnote)}</span>`:''}<span class="small">· ${thd(t.doneAt)}</span></span>`:''}
+      <span class="meta" style="grid-column:1 / -1;gap:8px;margin-top:4px">${t.status==='new'?'<button class="btn" data-a="res">บันทึกผลติดตาม</button>':''}<button class="copy" data-a="card">เปิดบัตรวัคซีน</button>${!v&&t.status==='new'?'<button class="undo" data-a="del">ยกเลิกงาน</button>':''}</span>
+      ${t.status==='new'?`<form class="rf tkf" style="grid-column:1 / -1"><div class="fld"><label>ผลการติดตาม</label><select name="r" class="sel">${tkRes.map(x=>`<option>${x}</option>`).join('')}</select></div><div class="fld"><label>บันทึกเพิ่มเติม</label><input name="n" class="sel" placeholder="เช่น แม่จะพามาวันพุธ"></div><button class="btn">บันทึก</button></form>`:''}
+    </div>`}).join(''):`<div class="empty">${tkF==='new'?'ไม่มีเด็กที่รอติดตาม':'ไม่มีรายการ'}</div>`}
+['tkM','tkW'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='tkM')$('tkW').value='';renderTask()}));
+$('tkChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tkF=b.dataset.t;renderTask()}});
+$('tkGo').addEventListener('click',e=>{e.preventDefault();kflt='noappt';covF=null;show('kids')});
+$('tkList').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('[data-t]'),t=TASKS.find(x=>x.id===row.dataset.t);
+  if(b.dataset.a==='card'){openKid(t.pid);return}
+  if(b.dataset.a==='res'){row.querySelector('.tkf').classList.toggle('open');return}
+  if(b.dataset.a==='del'){b.disabled=true;try{await call('cancelTask',token,t.id);TASKS=TASKS.filter(x=>x!==t);const k=KIDS.find(k=>k.id===t.pid);if(k&&k.task&&k.task.id===t.id)k.task=null;renderTask();toast('ยกเลิกงานแล้ว')}catch(x){b.disabled=false}}});
+$('tkList').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,row=f.closest('[data-t]'),t=TASKS.find(x=>x.id===row.dataset.t);const btn=f.querySelector('button');btn.disabled=true;
+  try{await call('doneTask',token,t.id,f.r.value,f.n.value.trim());Object.assign(t,{status:'done',result:f.r.value,rnote:f.n.value.trim(),doneAt:TODAY});const k=KIDS.find(k=>k.id===t.pid);if(k&&k.task&&k.task.id===t.id)k.task=null;renderTask();toast('บันทึกผลแล้ว ส่งกลับให้ จนท.')}catch(x){btn.disabled=false}});
+
+// ---------- ภาพรวมรายคน ----------
+function renderGrid(){if(!$('gM').options.length)$('gM').innerHTML=mooOpts('ทุกหมู่');
+  const m=$('gM').value,curW=$('gW').value;const ids=[...new Set(KIDS.map(k=>k.vhw))].filter(v=>v&&VHW[v]&&(!m||VHW[v].moo==m)).sort((a,b)=>(VHW[a].moo-VHW[b].moo)||VHW[a].n.localeCompare(VHW[b].n,'th'));
+  $('gW').innerHTML='<option value="">ทุกคน</option>'+ids.map(v=>`<option value="${esc(v)}" ${v===curW?'selected':''}>${esc(VHW[v].n)} (ม.${VHW[v].moo})</option>`).join('');
+  $('gM').parentElement.style.display=$('gW').parentElement.style.display=isV()?'none':'';
+  const w=$('gW').value,[a1,a2]=($('gA').value||'0-71').split('-').map(Number);
+  let ks=active().filter(k=>(!m||k.moo==m)&&(!w||k.vhw===w)&&ageM(k.birth)>=a1&&ageM(k.birth)<=a2).map(k=>({k,s:summary(k)}));
+  if($('gF').value==='miss')ks=ks.filter(x=>x.s.miss.length||x.s.ref);
+  ks.sort((a,b)=>a.k.moo-b.k.moo||(parseInt(a.k.house)||0)-(parseInt(b.k.house)||0)||a.k.birth.localeCompare(b.k.birth));
+  const by=[];SCHED.forEach(s=>{const g=by.find(x=>x.m===s.m);g?g.c.push(s):by.push({m:s.m,c:[s]})});const cols=by.flatMap(g=>g.c);
+  const sym={done:'✓',over:'!',due:'•',soon:'○',ref:'✕',na:'–',fut:''};
+  let h='<thead><tr><th class="nm" rowspan="2">ชื่อเด็ก</th><th rowspan="2">อายุ</th>'+by.map(g=>`<th colspan="${g.c.length}">${AGEL[g.m]}</th>`).join('')+'<th rowspan="2">ได้/<br>ควรได้</th><th rowspan="2">ขาด</th></tr><tr>'+cols.map(s=>`<th>${esc(s.h)}</th>`).join('')+'</tr></thead><tbody>';
+  h+=ks.map(({k,s})=>{const map={};s.ds.forEach(d=>map[d.c]=d);
+    return `<tr data-k="${esc(k.id)}"><td class="nm">${esc(k.name)}<div class="small">ม.${k.moo} · ${esc((VHW[k.vhw]||{n:''}).n)}</div></td><td>${ageTxt(k.birth)}</td>`+cols.map(c=>{const d=map[c.c];const st=d?d.st:'na';
+      const tip=d?(d.got?(d.got.date?thd(d.got.date):'มี ✓'):SL[st]+(st!=='na'?' · ครบกำหนด '+thd(d.due):'')):'ไม่ต้องให้';return `<td title="${esc(c.t+' · '+tip)}">${st==='fut'?'':`<i class="c ${st}">${sym[st]}</i>`}</td>`}).join('')+
+      `<td><b>${s.done}</b>/${s.need}</td><td>${s.miss.length?`<b style="color:var(--acc)">${s.miss.length}</b>`:'0'}</td></tr>`}).join('')+'</tbody>';
+  $('gT').innerHTML=ks.length?h:'<tbody><tr><td class="small" style="padding:20px">ไม่มีเด็กในกลุ่มนี้</td></tr></tbody>';
+  const tot=ks.length,full=ks.filter(x=>!x.s.miss.length&&!x.s.ref).length;
+  $('gN').textContent=`${tot} คน · ครบตามอายุ ${full} คน · ขาด ${tot-full} คน`;
+  $('gP').textContent=`${m?'หมู่ '+m:'ทุกหมู่'}${w?' · อสม.'+VHW[w].n:''} · ${$('gA').selectedOptions[0].text} · ${$('gN').textContent} · ข้อมูล ณ ${thd(TODAY)}`}
+['gM','gW','gA','gF'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='gM')$('gW').value='';renderGrid()}));
+$('gT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(tr)openKid(tr.dataset.k)});
+$('gPrint').addEventListener('click',()=>{try{window.print()}catch(e){toast('พิมพ์จากหน้านี้ไม่ได้ ใช้เมนูพิมพ์ของเบราว์เซอร์แทน')}});
+
+// ---------- รายงานฉีด / ไม่ฉีด ----------
+let rpT='no',rpTxt='';
+function rpInit(){if($('rV').options.length)return;
+  const by={};SCHED.forEach(s=>(by[s.m]=by[s.m]||[]).push(s));
+  $('rV').innerHTML=Object.keys(by).map(Number).sort((a,b)=>a-b).map(m=>`<optgroup label="${AGEL[m]}">${by[m].map(s=>`<option value="${s.c}">${esc(s.t)}${s.d?' — '+esc(s.d):''}</option>`).join('')}</optgroup>`).join('');
+  $('rV').value='MMR1';$('rM').innerHTML=mooOpts('ทุกหมู่')}
+function rpVhw(){const m=$('rM').value,cur=$('rW').value;const ids=[...new Set(KIDS.map(k=>k.vhw))].filter(v=>v&&VHW[v]&&(!m||VHW[v].moo==m)).sort((a,b)=>(VHW[a].moo-VHW[b].moo)||VHW[a].n.localeCompare(VHW[b].n,'th'));
+  $('rW').innerHTML='<option value="">ทุกคน</option>'+ids.map(v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(VHW[v].n)} (ม.${VHW[v].moo})</option>`).join('')}
+function rpRows(){const s=SC[$('rV').value],m=$('rM').value,w=$('rW').value,cust=$('rA').value==='c';
+  const a1=cust&&$('rA1').value!==''?+$('rA1').value:null,a2=cust&&$('rA2').value!==''?+$('rA2').value:null;
+  return active().filter(k=>(!m||k.moo==m)&&(!w||k.vhw===w)&&(!s.cond||s.cond(k))&&addM(k.birth,s.m)<=TODAY&&(a1===null||ageM(k.birth)>=a1)&&(a2===null||ageM(k.birth)<=a2))
+   .map(k=>{const got=k.dose[s.c];const due=addM(k.birth,s.m);const st=got?'yes':(s.max&&days(k.birth,TODAY)>s.max?'late':'no');
+     return {k,got,due,st,ref:!got&&isRef(k,s),ap:!got&&(k.appts||[]).find(a=>a.vax.includes(s.c)&&apSt(k,a)==='up')}})}
+function renderRep(){rpInit();rpVhw();$('rAge').style.display=$('rA').value==='c'?'':'none';
+  const s=SC[$('rV').value];const R=rpRows();const yes=R.filter(r=>r.st==='yes'),no=R.filter(r=>r.st!=='yes');
+  const pct=(a,b)=>b?(a/b*100).toFixed(1):'0.0';const mTxt=$('rM').value?'หมู่ '+$('rM').value:'ทุกหมู่';const wTxt=$('rW').value?' · อสม.'+VHW[$('rW').value].n:'';
+  const ageTxt2=$('rA').value==='c'?` · อายุ ${$('rA1').value||0}–${$('rA2').value||71} เดือน`:'';
+  $('rCrit').textContent=`เกณฑ์: เด็กที่อายุครบ ${AGEL[s.m]} แล้ว (ครบกำหนดรับ ${s.t})${s.cond?' และเข้าเงื่อนไขของวัคซีนนี้':''} · ไม่นับเด็กย้ายออก · ข้อมูล ณ ${thd(TODAY)}`;
+  $('pT').textContent=`รายงานการได้รับวัคซีน ${s.t} · รพ.สต.สาคอบน`;$('pS').textContent=`${mTxt}${wTxt}${ageTxt2} · ${$('rCrit').textContent}`;
+  const nRef=no.filter(r=>r.ref).length,nLate=no.filter(r=>r.st==='late').length,nAp=no.filter(r=>r.ap).length;
+  $('rpK').innerHTML=`<div class="k"><b>${R.length}</b><span>เด็กตามเกณฑ์อายุ</span></div><div class="k ok"><b>${yes.length}</b><span>ฉีดแล้ว (${pct(yes.length,R.length)}%)</span></div><div class="k over"><b>${no.length}</b><span>ยังไม่ฉีด (${pct(no.length,R.length)}%)</span></div><div class="k"><b>${nRef} · ${nAp}${nLate?' · '+nLate:''}</b><span>ในกลุ่มยังไม่ฉีด: ไม่ยินยอม · มีนัดแล้ว${nLate?' · เลยช่วงอายุ':''}</span></div>`;
+  const tbl=(groups,first)=>`<thead><tr><th>${first}</th><th class="r">เป้าหมาย</th><th class="r">ฉีดแล้ว</th><th class="r">ยังไม่ฉีด</th><th class="r">ร้อยละที่ฉีด</th></tr></thead><tbody>`+
+    groups.map(([l,g])=>{const y=g.filter(r=>r.st==='yes').length;return `<tr><td>${esc(l)}</td><td class="r">${g.length}</td><td class="r">${y}</td><td class="r">${g.length-y}</td><td class="r"><b>${pct(y,g.length)}</b></td></tr>`}).join('')+
+    `</tbody><tfoot><tr><td><b>รวม</b></td><td class="r"><b>${R.length}</b></td><td class="r"><b>${yes.length}</b></td><td class="r"><b>${no.length}</b></td><td class="r"><b>${pct(yes.length,R.length)}</b></td></tr></tfoot>`;
+  const mm=[...new Set(R.map(r=>r.k.moo))].sort((a,b)=>a-b);$('rpM').innerHTML=tbl(mm.map(m=>[`หมู่ ${m}`,R.filter(r=>r.k.moo===m)]),'หมู่');
+  const ww=[...new Set(R.map(r=>r.k.vhw))].sort((a,b)=>((VHW[a]||{}).moo-(VHW[b]||{}).moo)||String((VHW[a]||{}).n).localeCompare(String((VHW[b]||{}).n),'th'));
+  $('rpW').innerHTML=tbl(ww.map(v=>[`${(VHW[v]||{n:v}).n} (ม.${(VHW[v]||{}).moo||''})`,R.filter(r=>r.k.vhw===v)]),'อสม.');
+  const sortK=(a,b)=>a.k.moo-b.k.moo||(parseInt(a.k.house)||0)-(parseInt(b.k.house)||0)||a.k.birth.localeCompare(b.k.birth);
+  const list=(rows,title,isYes)=>`<div class="box rsec"><h3>${title} (${rows.length} คน)</h3><div class="scroll"><table class="rpt"><thead><tr><th>#</th><th>ชื่อเด็ก</th><th>อายุ</th><th>บ้าน</th><th>อสม.</th>${isYes?'<th>วันที่ฉีด</th><th>สถานที่</th>':'<th>ครบกำหนด</th><th>หมายเหตุ</th>'}</tr></thead><tbody>`+
+    (rows.length?rows.slice().sort(sortK).map((r,i)=>`<tr data-k="${esc(r.k.id)}" style="cursor:pointer"><td class="n">${i+1}</td><td>${esc(r.k.name)}</td><td class="n">${ageTxt(r.k.birth)}</td><td class="n">${esc(r.k.house)} ม.${r.k.moo}</td><td>${esc((VHW[r.k.vhw]||{n:''}).n)}</td>`+
+      (isYes?`<td class="n">${r.got.date?thd(r.got.date):'✓'}</td><td>${esc(r.got.place||'')}</td>`:`<td class="n">${thd(r.due)}</td><td>${r.ref?'<span class="pill s-ref">ไม่ยินยอม</span> ':''}${r.st==='late'?'<span class="pill s-na">เลยช่วงอายุ</span> ':''}${r.ap?`<span class="pill s-due">นัด ${thd(r.ap.date)}</span> `:''}${r.k.phone?esc(r.k.phone):''}</td>`)+'</tr>').join(''):'<tr><td colspan="7" class="small">ไม่มี</td></tr>')+'</tbody></table></div></div>';
+  $('rpList').innerHTML=(rpT!=='yes'?list(no,'ยังไม่ฉีด',false):'')+(rpT!=='no'?list(yes,'ฉีดแล้ว',true):'');
+  document.querySelectorAll('#rpTab button').forEach(b=>b.classList.toggle('on',b.dataset.t===rpT));
+  const line=(r,i,isYes)=>`${i+1}. ${r.k.name} (${ageTxt(r.k.birth)}) บ้าน ${r.k.house} ม.${r.k.moo} อสม.${(VHW[r.k.vhw]||{n:''}).n}`+(isYes?` — ฉีด ${r.got.date?thd(r.got.date):'✓'} ${r.got.place||''}`:` — ครบกำหนด ${thd(r.due)}${r.ref?' (ไม่ยินยอม)':''}${r.ap?' (นัด '+thd(r.ap.date)+')':''}`);
+  rpTxt=`${$('pT').textContent}\n${$('pS').textContent}\nเด็กตามเกณฑ์ ${R.length} คน · ฉีดแล้ว ${yes.length} คน (${pct(yes.length,R.length)}%) · ยังไม่ฉีด ${no.length} คน\n`+
+    mm.map(m=>{const g=R.filter(r=>r.k.moo===m),y=g.filter(r=>r.st==='yes').length;return `หมู่ ${m}: ฉีด ${y}/${g.length} (${pct(y,g.length)}%)`}).join('\n')+
+    `\n\nยังไม่ฉีด\n`+no.slice().sort(sortK).map((r,i)=>line(r,i,false)).join('\n')+(rpT!=='no'?`\n\nฉีดแล้ว\n`+yes.slice().sort(sortK).map((r,i)=>line(r,i,true)).join('\n'):'')}
+['rV','rM','rW','rA','rA1','rA2'].forEach(id=>$(id).addEventListener(id.startsWith('rA')&&id!=='rA'?'input':'change',()=>{if(id==='rM')$('rW').value='';renderRep()}));
+$('rpTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rpT=b.dataset.t;renderRep()}});
+$('rpList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(tr)openKid(tr.dataset.k)});
+$('rpPrint').addEventListener('click',()=>{try{window.print()}catch(e){toast('พิมพ์จากหน้านี้ไม่ได้ ใช้เมนูพิมพ์ของเบราว์เซอร์แทน')}});
+$('rpCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rpTxt);$('rpMsg').textContent='คัดลอกแล้ว'}catch(e){$('rpMsg').textContent='คัดลอกไม่ได้ในหน้านี้'}});
+
+// ---------- ความครอบคลุมแบบ HDC (เด็กอายุครบ 1/2/3/5 ปี ในไตรมาสของปีงบ) ----------
+// v: [ชื่อ, รหัสคอลัมน์, นับรวม fully immunized?]
+const HDC={1:{t:'อายุครบ 1 ปี',wl:[0,12],wt:'0-1 ปี',v:[['BCG',['BCG'],1],['HBV (HB1)',['HB1'],1],['DTP-HB-Hib3',['DHH3'],1],['IPV1/OPV1',['P1'],1],['IPV2/OPV2',['P2'],1],['OPV3',['OPV3'],1],['โรต้า (ครบชุด)','โรต้า',1],['MMR1',['MMR1'],1],['PCV1',['PCV1'],0],['PCV2',['PCV2'],0]]},
+ 2:{t:'อายุครบ 2 ปี',wl:[12,24],wt:'1-2 ปี',v:[['LAJE1',['LAJE1'],1],['DTP4',['DTP4'],1],['OPV4',['OPV4'],1],['MMR2',['MMR2'],1],['PCV3',['PCV3'],0]]},
+ 3:{t:'อายุครบ 3 ปี',wl:[24,36],wt:'2-3 ปี',v:[['LAJE2',['LAJE2'],1]]},
+ 4:{t:'อายุครบ 4 ปี',wl:[48,60],wt:'4-5 ปี',v:[['DTP5',['DTP5'],1],['OPV5',['OPV5'],1]]},
+ 5:{t:'อายุครบ 5 ปี',wl:[60,72],wt:'5-6 ปี',v:[['DTP5',['DTP5'],1],['OPV5',['OPV5'],1]]}};
+let cvG=1,cvTxt='';
+const hasV=(k,c)=>c==='โรต้า'?rotaOk(k):c.every(x=>k.dose[x]);
+const fyNow=()=>{const d=pd(TODAY);return d.getFullYear()+543+(d.getMonth()>=9?1:0)};
+const qRange=(fy,q)=>{const y=fy-543;const st=[`${y-1}-10-01`,`${y-1}-10-01`,`${y}-01-01`,`${y}-04-01`,`${y}-07-01`][q],en=[`${y}-09-30`,`${y-1}-12-31`,`${y}-03-31`,`${y}-06-30`,`${y}-09-30`][q];return [st,en]};
+function cvInit(){if($('cvY').options.length)return;const f=fyNow();$('cvY').innerHTML=[f,f-1,f-2].map(y=>`<option>${y}</option>`).join('');$('cvM').innerHTML=mooOpts('ทุกหมู่');
+  const m=pd(TODAY).getMonth();$('cvQ').value=String(m>=9?1:m<3?2:m<6?3:4)}
+function cvKids(fy,q,m){const [st,en]=qRange(fy,q);const lim=en<TODAY?en:TODAY;
+  return KIDS.filter(k=>!k.moveout&&(!m||k.moo==m)).map(k=>({k,bd:addM(k.birth,12*cvG)})).filter(x=>x.bd>=st&&x.bd<=lim)}
+function renderCov(){cvInit();const fy=+$('cvY').value,q=+$('cvQ').value,m=$('cvM').value,G=HDC[cvG];
+  document.querySelectorAll('#cvTab button').forEach(b=>b.classList.toggle('on',+b.dataset.g===cvG));
+  const pct=(a,b)=>b?(a/b*100).toFixed(1):'–';const full=k=>G.v.filter(v=>v[2]).every(v=>hasV(k,v[1]));
+  const Q=[1,2,3,4].map(i=>cvKids(fy,i,m)),ALL=Q.flat();const mTxt=m?'หมู่ '+m:'ทุกหมู่';
+  $('cvT').textContent=`ความครอบคลุมวัคซีนเด็ก${G.t} · ปีงบ ${fy} · รพ.สต.สาคอบน`;$('cvS').textContent=`${mTxt} · ข้อมูล ณ ${thd(TODAY)} · ไม่นับเด็กย้ายออก`;
+  $('cvH1').textContent=`${cvG}.1–${cvG}.2 ความครอบคลุมในเด็ก${G.t} รายไตรมาส และครบทุกชนิด (fully immunized)`;
+  $('cvN1').textContent=`เป้าหมาย = เด็กที่วันเกิดครบ ${cvG} ปี ตกอยู่ในไตรมาสนั้น (ถึงวันนี้) · ช่องสีแดง = ต่ำกว่าเป้า ${TGT}% (MMR 95%)`;
+  const cell=(g,f,tg)=>{const n=g.filter(x=>f(x.k)).length;const p=g.length?n/g.length*100:null;return `<td class="r" style="${p!==null&&p<tg?'color:var(--acc);font-weight:600':''}">${p===null?'–':p.toFixed(1)+'%'}<br><span class="small">${n}/${g.length}</span></td>`};
+  $('cvTb').innerHTML=`<thead><tr><th>วัคซีน</th>${[1,2,3,4].map(i=>`<th class="r">ไตรมาส ${i}</th>`).join('')}<th class="r">ทั้งปี</th></tr></thead><tbody>`+
+    G.v.map(([l,c,inF])=>{const tg=/MMR/.test(l)?95:TGT,f=k=>hasV(k,c);return `<tr><td>${esc(l)}${inF?'':' <span class="small">(ไม่นับใน fully)</span>'}</td>${Q.map(g=>cell(g,f,tg)).join('')}${cell(ALL,f,tg)}</tr>`}).join('')+
+    `</tbody><tfoot><tr><td><b>ครบทุกชนิด (fully immunized)</b></td>${Q.map(g=>cell(g,full,TGT)).join('')}${cell(ALL,full,TGT)}</tr></tfoot>`;
+  // work load
+  const [st,en]=qRange(fy,q);$('cvH3').textContent=`${cvG}.3 การให้บริการวัคซีนในเด็กกลุ่มอายุ ${G.wt} จำแนกรายวัคซีน (work load) · ${q?'ไตรมาส '+q:'ทั้งปีงบ'}`;
+  const cnt={};KIDS.filter(k=>!m||k.moo==m).forEach(k=>Object.entries(k.dose||{}).forEach(([c,d])=>{if(!d||!d.date||d.date<st||d.date>en)return;
+    const a=(pd(d.date).getFullYear()-pd(k.birth).getFullYear())*12+pd(d.date).getMonth()-pd(k.birth).getMonth()-(pd(d.date).getDate()<pd(k.birth).getDate()?1:0);
+    if(a>=G.wl[0]&&a<G.wl[1])cnt[c]=(cnt[c]||0)+1}));
+  const wl=SCHED.filter(x=>cnt[x.c]);const tot=wl.reduce((a,x)=>a+cnt[x.c],0);
+  $('cvWl').innerHTML=wl.length?`<thead><tr><th>วัคซีน</th><th class="r">จำนวนเข็ม</th></tr></thead><tbody>${wl.map(x=>`<tr><td>${esc(x.t)}</td><td class="r">${cnt[x.c]}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>รวม</b></td><td class="r"><b>${tot}</b></td></tr></tfoot>`:'<tbody><tr><td class="small">ยังไม่มีการฉีดที่บันทึกวันที่ในช่วงนี้</td></tr></tbody>';
+  // รายชื่อที่ยังไม่ครอบคลุม
+  const pool=q?Q[q-1]:ALL;const miss=pool.map(x=>({...x,lack:G.v.filter(v=>!hasV(x.k,v[1]))})).filter(x=>x.lack.some(v=>v[2]))
+    .sort((a,b)=>a.k.moo-b.k.moo||(parseInt(a.k.house)||0)-(parseInt(b.k.house)||0)||a.bd.localeCompare(b.bd));
+  $('cvH4').textContent=`เด็กที่ยังไม่ครอบคลุม (ยังไม่ fully immunized) · ${q?'ไตรมาส '+q:'ทั้งปีงบ'} · ${miss.length} จาก ${pool.length} คน`;
+  const ap=k=>(k.appts||[]).find(a=>apSt(k,a)==='up');
+  $('cvL').innerHTML=`<thead><tr><th>#</th><th>ชื่อเด็ก</th><th>ครบ ${cvG} ปีเมื่อ</th><th>บ้าน</th><th>อสม.</th><th>ยังขาด</th><th>หมายเหตุ</th></tr></thead><tbody>`+
+    (miss.length?miss.map((x,i)=>{const a=ap(x.k);return `<tr data-k="${esc(x.k.id)}" style="cursor:pointer"><td class="n">${i+1}</td><td>${esc(x.k.name)}</td><td class="n">${thd(x.bd)}</td><td class="n">${esc(x.k.house)} ม.${x.k.moo}</td><td>${esc((VHW[x.k.vhw]||{n:''}).n)}</td><td>${x.lack.filter(v=>v[2]).map(v=>`<span class="pill s-over">${esc(v[0])}</span>`).join(' ')}</td><td>${x.k.refuse?'<span class="pill s-ref">ไม่ยินยอม</span> ':''}${a?`<span class="pill s-due">นัด ${thd(a.date)}</span> `:''}${x.k.phone?esc(x.k.phone):''}</td></tr>`}).join(''):`<tr><td colspan="7" class="small">ครอบคลุมครบทุกคน 🎉</td></tr>`)+'</tbody>';
+  cvTxt=`${$('cvT').textContent}\n${$('cvS').textContent}\n${$('cvH4').textContent}\n`+miss.map((x,i)=>`${i+1}. ${x.k.name} บ้าน ${x.k.house} ม.${x.k.moo} อสม.${(VHW[x.k.vhw]||{n:''}).n} — ขาด ${x.lack.filter(v=>v[2]).map(v=>v[0]).join(', ')}${x.k.refuse?' (ไม่ยินยอม)':''}`).join('\n')}
+['cvY','cvQ','cvM'].forEach(id=>$(id).addEventListener('change',renderCov));
+$('cvTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cvG=+b.dataset.g;renderCov()}});
+$('cvL').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(tr)openKid(tr.dataset.k)});
+$('cvPrint').addEventListener('click',()=>{try{window.print()}catch(e){toast('พิมพ์จากหน้านี้ไม่ได้ ใช้เมนูพิมพ์ของเบราว์เซอร์แทน')}});
+$('cvCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cvTxt);$('cvMsg').textContent='คัดลอกแล้ว'}catch(e){$('cvMsg').textContent='คัดลอกไม่ได้ในหน้านี้'}});
+
+// ---------- นัดและเบิก ----------
+let apptTxt='';
+$('pWin').addEventListener('change',renderPlan);
+function renderPlan(){const w=+$('pWin').value,lim=addDays(TODAY,w);const need={};const list=[];
+  active().forEach(k=>(k.appts||[]).forEach(a=>{const st=apSt(k,a);if(st==='came')return;if(st==='up'&&a.date>lim)return;
+    const left=a.vax.filter(c=>!k.dose[c]);list.push({k,a,st,left});left.forEach(c=>{const g=SC[c]?SC[c].t.replace(/\d+$/,''):c;(need[g]=need[g]||{now:0,next:0});need[g][st==='missed'?'now':'next']++})}));
+  list.sort((x,y)=>x.a.date.localeCompare(y.a.date));
+  const noAp=active().filter(k=>summary(k).miss.length&&!nextAp(k)).length;
+  $('need').innerHTML=`<thead><tr><th>วัคซีน</th><th class="r">ขาดนัด (ต้องนัดใหม่)</th><th class="r">นัดใน ${w} วัน</th><th class="r">รวม (โดส)</th></tr></thead><tbody>`+
+    (Object.keys(need).length?Object.keys(need).sort().map(g=>`<tr><td>${esc(g)}</td><td class="r">${need[g].now}</td><td class="r">${need[g].next}</td><td class="r"><b>${need[g].now+need[g].next}</b></td></tr>`).join(''):'<tr><td colspan="4" class="small">ยังไม่มีนัดในช่วงนี้</td></tr>')+'</tbody>';
+  $('noAp').innerHTML=noAp?`มีเด็กค้างวัคซีนแต่ยังไม่ได้นัด <b>${noAp} คน</b> · <a href="#" id="goNoAp">ดูรายชื่อเพื่อนัด</a>`:'';
+  if($('goNoAp'))$('goNoAp').addEventListener('click',e=>{e.preventDefault();kflt='noappt';covF=null;show('kids')});
+  $('appt').innerHTML=list.length?list.map(({k,a,st,left})=>`<button class="kr" data-k="${k.id}"><b>${esc(k.name)}</b>
+     <span class="ring ${st==='missed'?'bad':''}"><b style="font-size:15px">${thd(a.date)}</b><span>${apL[st]}</span></span>
+     <span class="meta"><span class="small">${ageTxt(k.birth)} · บ้าน ${esc(k.house)} ม.${k.moo} · อสม.${esc(VHW[k.vhw].n)}${k.phone?' · '+esc(k.phone):''}</span></span>
+     <span class="meta">${left.map(c=>`<span class="pill ${apC[st]}">${esc(SC[c]?SC[c].t:c)}</span>`).join('')}${a.note?`<span class="small">${esc(a.note)}</span>`:''}</span></button>`).join(''):'<div class="empty">ไม่มีนัดในช่วงนี้</div>';
+  apptTxt=list.map(({k,a,st,left},i)=>`${i+1}. ${thd(a.date)}${st==='missed'?' (ขาดนัด)':''} ${k.name} (${ageTxt(k.birth)}) บ้าน ${k.house} ม.${k.moo} — ${left.map(c=>SC[c]?SC[c].t:c).join(', ')} · อสม.${VHW[k.vhw].n}`).join('\n')}
+$('appt').addEventListener('click',e=>{const a=e.target.closest('.kr');if(a)openKid(a.dataset.k)});
+$('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(apptTxt);$('cpyMsg').textContent='คัดลอกแล้ว'}catch(e){$('cpyMsg').textContent='คัดลอกไม่ได้ในหน้านี้'}});
+
+// ---------- ตารางวัคซีน ----------
+function renderSched(){const by={};SCHED.forEach(s=>(by[s.m]=by[s.m]||[]).push(s));
+  $('schT').innerHTML='<thead><tr><th>อายุ</th><th>วัคซีน</th></tr></thead><tbody>'+Object.keys(by).map(Number).sort((a,b)=>a-b).map(m=>`<tr><td style="white-space:nowrap"><b>${AGEL[m]}</b></td><td>${by[m].map(s=>`<div><b>${s.t}</b> <span class="small">${esc(s.d)}</span></div>`).join('')}</td></tr>`).join('')+'</tbody>';
+  $('schNote').textContent='ตรงกับคอลัมน์ในชีต · IPV/OPV ช่องเดียวกัน มี ✓ อย่างใดอย่างหนึ่งนับว่าได้ · โรต้า: Rotarix 2 ครั้ง หรือ RotaTeq 3 ครั้ง ระบบดูจากช่องที่มี ✓ · HB2 และ PCV1-3 เป็นคอลัมน์ที่เพิ่มใหม่ · PCV ให้ในเด็กอายุไม่เกิน 2 ปี · ตรวจทานกับประกาศกรมควบคุมโรคฉบับล่าสุดก่อนใช้จริง';
+  $('rotaSel').value=String(ROTA);$('tgt').value=TGT}
+$('rotaSel').addEventListener('change',async e=>{const v=+e.target.value;try{await call('saveVaxSettings',token,v,TGT);ROTA=v;toast('เปลี่ยนชนิดวัคซีนโรต้าแล้ว')}catch(x){e.target.value=String(ROTA)}});
+$('tgt').addEventListener('change',async e=>{const v=Math.min(100,Math.max(50,+e.target.value||90));try{await call('saveVaxSettings',token,ROTA,v);TGT=v;toast('บันทึกเป้าหมายแล้ว')}catch(x){}});
+
+// ---------- เข้าสู่ระบบ ----------
+async function enter(){await load();$('login').style.display='none';$('app').style.display='block';try{kflt='';kmoo='';covF=null;applyRole();tBadge();show('sum')}catch(e){const b=document.getElementById('jsErr');b.style.display='block';b.textContent='เกิดข้อผิดพลาด (แคปหน้าจอนี้ส่งให้ผู้ดูแล):\n'+(e.stack||e.message)}}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;
+  try{const r=await call('login',$('uid').value,$('pin').value);token=r.token;try{sessionStorage.setItem('tk',token)}catch(x){}await enter()}
+  catch(err){$('lerr').textContent=(err&&err.message)||'เข้าสู่ระบบไม่สำเร็จ'}finally{$('lbtn').disabled=false}});
+function doLogout(){if(token){const t=token;try{if(inGAS)google.script.run.logout(t);else if(/\/exec$/.test(API_URL))fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'logout',args:[t]})}).catch(()=>{})}catch(x){}}token=null;me=null;try{sessionStorage.removeItem('tk')}catch(x){}
+  $('sheet').classList.remove('open');$('shB').innerHTML='';cur=null;document.body.style.overflow='';$('app').style.display='none';$('login').style.display='grid';$('pin').value=''}
+$('logout').addEventListener('click',doLogout);
+(async()=>{let t=null;try{t=sessionStorage.getItem('tk')}catch(x){}if(t){token=t;try{await enter()}catch(x){token=null;try{sessionStorage.removeItem('tk')}catch(y){}}}$('boot').style.display='none'})();
+
+}
+</script>
+</body>
+</html>
